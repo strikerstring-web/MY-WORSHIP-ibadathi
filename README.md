@@ -1,14 +1,22 @@
 # Ibadathi — My Worship Companion
 
-<p align="center"><strong>A multilingual companion for organising and tracking everyday acts of worship.</strong></p>
+<p align="center"><strong>Organise your worship. Build consistent daily habits.</strong></p>
+
+Ibadathi is a multilingual Islamic worship companion designed to help users organise everyday worship activities through a simple digital experience. It brings prayer tracking, Qur’an progress, fasting logs and dhikr tools together in one place.
+
+## Key Highlights
+
+- Daily prayer tracking and prayer times
+- Qur’an reading progress
+- Ramadan and voluntary fasting tracker
+- Dhikr counter and Qibla finder
+- English, Malayalam, Tamil and Arabic support
 
 <p align="center">
   <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white">
 </p>
-
-Ibadathi brings prayer tracking, Qur’an progress, fasting logs and dhikr tools together in one place. It is designed to help Muslims organise their worship routines through a simple multilingual web interface.
 
 ## Features
 
