@@ -55,7 +55,8 @@ const App: React.FC = () => {
     }
   });
 
-  const [activeTab, setActiveTab] = useState<'home' | 'prayer' | 'tracker' | 'challenges' | 'account'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'prayer' | 'quran' | 'dhikr' | 'account'>('home');
+  const [dhikrSection, setDhikrSection] = useState<'counter' | 'challenges'>('counter');
   const [subView, setSubView] = useState<string | null>(null);
   const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -384,7 +385,7 @@ const App: React.FC = () => {
         dhikrCount: 0, activeChallenges: INITIAL_DHIKRS, personalDhikrs: [],
         activeDhikrId: null, dhikrHistory: [], isHaydNifas: false, haydStartDate: null, healthPeriods: [],
         settings: { 
-          notificationsEnabled: true, locationEnabled: true, theme: 'dark', ecoMode: false,
+          notificationsEnabled: true, locationEnabled: true, theme: 'light', ecoMode: false,
           qadaReminders: [], prayerReminders: [], calculationMethod: 1, alarm: INITIAL_ALARM,
           prayerOffsets: INITIAL_OFFSETS
         }
@@ -415,10 +416,10 @@ const App: React.FC = () => {
   const t = (key: string) => TRANSLATIONS[currentLanguage][key] || key;
   const currentUserData = state.currentUser ? state.users[state.currentUser] : null;
 
-  if (!isMounted) return <div className="app-viewport bg-slate-950"></div>;
+  if (!isMounted) return <div className="app-viewport bg-ivory"></div>;
   if (!state.currentUser) {
     return (
-      <div className="app-viewport dark bg-slate-950 animate-fade-in">
+      <div className="app-viewport bg-ivory animate-fade-in" dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
         {subView === 'auth' ? (
           <Login onLogin={handleLogin} t={t} initialLanguage={currentLanguage} users={state.users} onBack={() => setSubView(null)} />
         ) : (
@@ -435,9 +436,37 @@ const App: React.FC = () => {
     locationInfo: state.locationInfo
   };
 
+  const handleNavigate = (view: string | null) => {
+    if (!view || view === 'dashboard' || view === 'home') {
+      setSubView(null);
+      setActiveTab('home');
+      return;
+    }
+    if (view === 'prayer' || view === 'quran' || view === 'account') {
+      setSubView(null);
+      setActiveTab(view);
+      return;
+    }
+    if (view === 'dhikr' || view === 'tracker') {
+      setSubView(null);
+      setDhikrSection('counter');
+      setActiveTab('dhikr');
+      return;
+    }
+    if (view === 'challenges') {
+      setSubView(null);
+      setDhikrSection('challenges');
+      setActiveTab('dhikr');
+      return;
+    }
+    setSubView(view);
+  };
+
   const renderActiveView = () => {
     if (subView === 'qibla') return <QiblaFinder setCurrentView={() => setSubView(null)} t={t} />;
-    if (subView === 'about') return <AboutHelp setCurrentView={() => setSubView(null)} t={t} />;
+    if (subView === 'about' || subView === 'developer' || subView === 'contact' || subView === 'feedback' || subView === 'privacy' || subView === 'terms') {
+      return <AboutHelp setCurrentView={() => setSubView(null)} t={t} initialSection={subView} language={currentLanguage} />;
+    }
     if (subView === 'quran') return <QuranTracker state={compositeData} onUpdate={(p) => updateActiveUser(u => ({ ...u, quranProgress: p }))} setCurrentView={() => setSubView(null)} t={t} />;
     if (subView === 'fasting') return <FastingTracker state={compositeData} updateFasting={(d, l) => updateActiveUser(u => ({ ...u, fastingLogs: { ...u.fastingLogs, [d]: l } }))} setCurrentView={() => setSubView(null)} t={t} />;
     if (subView === 'women') return <WomensSpace state={compositeData} toggleHayd={(a) => updateActiveUser(u => ({ ...u, isHaydNifas: a }))} addHealthPeriod={(s, e) => updateActiveUser(u => ({ ...u, healthPeriods: [...u.healthPeriods, { id: Date.now().toString(), start: s, end: e }] }))} removeHealthPeriod={(id) => updateActiveUser(u => ({ ...u, healthPeriods: u.healthPeriods.filter(p => p.id !== id) }))} setCurrentView={() => setSubView(null)} t={t} />;
@@ -446,36 +475,89 @@ const App: React.FC = () => {
       case 'home': return (
         <Dashboard 
           state={compositeData} 
-          setCurrentView={setSubView} 
+          setCurrentView={handleNavigate} 
           onOpenLocationModal={() => setIsLocationModalOpen(true)}
           t={t} 
           updatePrayerStatus={(d, p, s) => updateActiveUser(u => ({ ...u, prayerLogs: { ...u.prayerLogs, [d]: { ...(u.prayerLogs[d] || {}), [p]: s } as any } }))} 
           onLogout={() => setState(prev => ({ ...prev, currentUser: null }))} 
         />
       );
-      case 'prayer': return <PrayerCalendar state={compositeData} updatePrayerStatus={(d, p, s) => updateActiveUser(u => ({ ...u, prayerLogs: { ...u.prayerLogs, [d]: { ...(u.prayerLogs[d] || {}), [p]: s } as any } }))} setCurrentView={setSubView} t={t} />;
-      case 'challenges': return (
-        <DhikrCounter 
-          state={compositeData} updateProgress={(id, d) => updateActiveUser(u => ({ ...u, activeChallenges: u.activeChallenges.map(c => c.id === id ? { ...c, current: c.current + d } : c), dhikrCount: u.dhikrCount + d }))}
-          updatePersonalProgress={(id, d) => updateActiveUser(u => { const today = new Date().toISOString().split('T')[0]; return { ...u, personalDhikrs: u.personalDhikrs.map(pd => pd.id === id ? { ...pd, totalCount: pd.totalCount + d, dailyCount: (pd.lastUpdated.split('T')[0] !== today ? d : pd.dailyCount + d), sessionCount: pd.sessionCount + d, lastUpdated: new Date().toISOString() } : pd), dhikrCount: u.dhikrCount + d }; })}
-          addPersonalDhikr={(n) => updateActiveUser(u => ({ ...u, personalDhikrs: [{ id: `p-${Date.now()}`, name: n, totalCount: 0, dailyCount: 0, sessionCount: 0, lastUpdated: new Date().toISOString() }, ...u.personalDhikrs] }))}
-          resetPersonalSession={(id) => updateActiveUser(u => ({ ...u, personalDhikrs: u.personalDhikrs.map(d => d.id === id ? { ...d, sessionCount: 0 } : d) }))}
-          deletePersonalDhikr={(id) => updateActiveUser(u => ({ ...u, personalDhikrs: u.personalDhikrs.filter(d => d.id !== id) }))}
-          archiveChallenge={(id) => updateActiveUser(u => { const c = u.activeChallenges.find(x => x.id === id); if (!c) return u; return { ...u, activeChallenges: u.activeChallenges.map(x => x.id === id ? { ...x, current: 0 } : x), dhikrHistory: [...u.dhikrHistory, { id: `${id}-${Date.now()}`, title: c.title, target: c.target, current: c.current, date: new Date().toISOString() }], activeDhikrId: null }; })}
-          setActiveDhikr={(id) => updateActiveUser(u => ({ ...u, activeDhikrId: id }))} setCurrentView={setSubView} t={t} 
+      case 'prayer': return <PrayerCalendar state={compositeData} updatePrayerStatus={(d, p, s) => updateActiveUser(u => ({ ...u, prayerLogs: { ...u.prayerLogs, [d]: { ...(u.prayerLogs[d] || {}), [p]: s } as any } }))} setCurrentView={handleNavigate} t={t} />;
+      case 'quran': return (
+        <QuranTracker 
+          state={compositeData} 
+          onUpdate={(p) => updateActiveUser(u => ({ ...u, quranProgress: p }))} 
+          setCurrentView={() => setActiveTab('home')} 
+          t={t} 
+          isTabView={true}
         />
       );
-      case 'tracker': return (
-        <TrackerPage 
-          state={compositeData} 
-          setCurrentView={setSubView} 
-          updateTotalDhikrCount={(delta) => updateActiveUser(u => ({ ...u, dhikrCount: u.dhikrCount + delta }))} 
-          t={t} 
-        />
+      case 'dhikr': return (
+        <div className="flex flex-col h-full overflow-hidden">
+          {!compositeData.activeDhikrId && (
+            <div className="bg-maroon-deep text-white px-5 pt-10 pb-4 shrink-0 border-b border-gold/20">
+              <div className="content-limit flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-xl font-bold tracking-tight text-white">{t('dhikr')}</h1>
+                    <p className="text-xs text-gold-soft/80 mt-0.5">{t('remembranceVerse')}</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-gold/30 flex items-center justify-center text-gold">
+                    <i className="fas fa-hands-praying text-sm"></i>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/20 border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setDhikrSection('counter')}
+                    className={`min-h-[40px] rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                      dhikrSection === 'counter'
+                        ? 'bg-white text-maroon-deep shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {t('dhikr')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDhikrSection('challenges')}
+                    className={`min-h-[40px] rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                      dhikrSection === 'challenges'
+                        ? 'bg-white text-maroon-deep shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {t('challenge')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {dhikrSection === 'counter' ? (
+            <TrackerPage 
+              state={compositeData} 
+              setCurrentView={handleNavigate} 
+              updateTotalDhikrCount={(delta) => updateActiveUser(u => ({ ...u, dhikrCount: u.dhikrCount + delta }))} 
+              t={t}
+              embedded={true}
+            />
+          ) : (
+            <DhikrCounter 
+              state={compositeData} updateProgress={(id, d) => updateActiveUser(u => ({ ...u, activeChallenges: u.activeChallenges.map(c => c.id === id ? { ...c, current: c.current + d } : c), dhikrCount: u.dhikrCount + d }))}
+              updatePersonalProgress={(id, d) => updateActiveUser(u => { const today = new Date().toISOString().split('T')[0]; return { ...u, personalDhikrs: u.personalDhikrs.map(pd => pd.id === id ? { ...pd, totalCount: pd.totalCount + d, dailyCount: (pd.lastUpdated.split('T')[0] !== today ? d : pd.dailyCount + d), sessionCount: pd.sessionCount + d, lastUpdated: new Date().toISOString() } : pd), dhikrCount: u.dhikrCount + d }; })}
+              addPersonalDhikr={(n) => updateActiveUser(u => ({ ...u, personalDhikrs: [{ id: `p-${Date.now()}`, name: n, totalCount: 0, dailyCount: 0, sessionCount: 0, lastUpdated: new Date().toISOString() }, ...u.personalDhikrs] }))}
+              resetPersonalSession={(id) => updateActiveUser(u => ({ ...u, personalDhikrs: u.personalDhikrs.map(d => d.id === id ? { ...d, sessionCount: 0 } : d) }))}
+              deletePersonalDhikr={(id) => updateActiveUser(u => ({ ...u, personalDhikrs: u.personalDhikrs.filter(d => d.id !== id) }))}
+              archiveChallenge={(id) => updateActiveUser(u => { const c = u.activeChallenges.find(x => x.id === id); if (!c) return u; return { ...u, activeChallenges: u.activeChallenges.map(x => x.id === id ? { ...x, current: 0 } : x), dhikrHistory: [...u.dhikrHistory, { id: `${id}-${Date.now()}`, title: c.title, target: c.target, current: c.current, date: new Date().toISOString() }], activeDhikrId: null }; })}
+              setActiveDhikr={(id) => updateActiveUser(u => ({ ...u, activeDhikrId: id }))} setCurrentView={handleNavigate} t={t} 
+            />
+          )}
+        </div>
       );
       case 'account': return (
         <MyAccount 
-          state={compositeData} setCurrentView={setSubView} t={t} onLogout={() => setState(prev => ({ ...prev, currentUser: null }))} 
+          state={compositeData} setCurrentView={handleNavigate} t={t} onLogout={() => setState(prev => ({ ...prev, currentUser: null }))} 
           toggleTheme={() => updateActiveUser(u => ({ ...u, settings: { ...u.settings, theme: u.settings.theme === 'dark' ? 'light' : 'dark' } }))} 
           toggleEcoMode={() => updateActiveUser(u => ({ ...u, settings: { ...u.settings, ecoMode: !u.settings.ecoMode } }))} 
           toggleNotifications={() => updateActiveUser(u => ({ ...u, settings: { ...u.settings, notificationsEnabled: !u.settings.notificationsEnabled } }))} 
@@ -493,17 +575,38 @@ const App: React.FC = () => {
     }
   };
 
+  const navItems: { id: 'home' | 'prayer' | 'quran' | 'dhikr' | 'account'; icon: string; label: string }[] = [
+    { id: 'home', icon: 'fa-house', label: t('home') },
+    { id: 'prayer', icon: 'fa-mosque', label: currentLanguage === 'en' ? 'Prayer' : t('fard') },
+    { id: 'quran', icon: 'fa-book-quran', label: currentLanguage === 'en' ? 'Quran' : t('quran') },
+    { id: 'dhikr', icon: 'fa-hands-praying', label: currentLanguage === 'en' ? 'Dhikr' : t('dhikr') },
+    { id: 'account', icon: 'fa-user', label: currentLanguage === 'en' ? 'Profile' : t('myAccount') },
+  ];
+
   return (
-    <div className={`app-viewport ${compositeData.settings.theme === 'dark' ? 'dark bg-slate-950' : 'bg-ivory'}`} dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
+    <div className={`app-viewport ${compositeData.settings.theme === 'dark' ? 'dark' : ''}`} dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
       <main className="flex-1 overflow-hidden relative w-full h-full flex flex-col">{renderActiveView()}</main>
-      {!subView && (
-        <nav className="bottom-nav">
-          {[ { id: 'home', icon: 'fa-mosque' }, { id: 'prayer', icon: 'fa-kaaba' }, { id: 'tracker', icon: 'fa-chart-line' }, { id: 'challenges', icon: 'fa-star-and-crescent' }, { id: 'account', icon: 'fa-user' } ].map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id as any)} className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}>
-              <i className={`fas ${tab.icon}`}></i>
-              <span className="text-[9px] font-black uppercase tracking-widest">{tab.id}</span>
-            </button>
-          ))}
+      {!subView && !compositeData.activeDhikrId && (
+        <nav className="bottom-nav" aria-label="Primary Navigation">
+          <div className="w-full max-w-[720px] mx-auto flex items-center justify-around">
+            {navItems.map(tab => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`nav-item ${isActive ? 'active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  <i className={`fas ${tab.icon} text-lg transition-colors ${isActive ? 'text-gold' : ''}`}></i>
+                  <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap truncate max-w-[68px]">
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       )}
 

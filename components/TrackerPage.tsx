@@ -6,6 +6,7 @@ interface TrackerPageProps {
   setCurrentView: (view: string) => void;
   updateTotalDhikrCount: (delta: number) => void;
   t: (key: string) => string;
+  embedded?: boolean;
 }
 
 interface DhikrOption {
@@ -28,28 +29,24 @@ const DHIKR_OPTIONS: DhikrOption[] = [
 
 const PRESET_TARGETS = [33, 99, 100, 300, 500, 1000];
 
-const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, updateTotalDhikrCount, t }) => {
+const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, updateTotalDhikrCount, t, embedded = false }) => {
   const userKey = state.profile.username || 'guest';
   const storageKey = `ibadathi_tracker_dhikr_${userKey}`;
 
-  // Dhikr Counter State
   const [count, setCount] = useState<number>(0);
   const [target, setTarget] = useState<number>(33);
   const [laps, setLaps] = useState<number>(0);
   const [selectedDhikr, setSelectedDhikr] = useState<DhikrOption>(DHIKR_OPTIONS[0]);
   const [customName, setCustomName] = useState<string>('');
-  
-  // Set Modal State
+
   const [isSetModalOpen, setIsSetModalOpen] = useState<boolean>(false);
   const [setTargetInput, setSetTargetInput] = useState<string>('33');
   const [setCountInput, setSetCountInput] = useState<string>('0');
   const [selectedDhikrId, setSelectedDhikrId] = useState<string>('subhanallah');
 
-  // Animation trigger
   const [isPressing, setIsPressing] = useState<boolean>(false);
   const [justCompletedLap, setJustCompletedLap] = useState<boolean>(false);
 
-  // Load saved state
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
@@ -69,7 +66,6 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
     }
   }, [storageKey]);
 
-  // Persist state
   const saveState = (newCount: number, newTarget: number, newLaps: number, dhikrId: string, custom?: string) => {
     try {
       localStorage.setItem(storageKey, JSON.stringify({
@@ -84,10 +80,9 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
     }
   };
 
-  // 1. COUNT ACTION
   const handleCount = () => {
     setIsPressing(true);
-    setTimeout(() => setIsPressing(false), 150);
+    setTimeout(() => setIsPressing(false), 140);
 
     if ('vibrate' in navigator) {
       navigator.vibrate(30);
@@ -96,7 +91,6 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
     const nextCount = count + 1;
     let nextLaps = laps;
 
-    // Target reached
     if (target > 0 && nextCount % target === 0) {
       nextLaps = laps + 1;
       setJustCompletedLap(true);
@@ -112,7 +106,6 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
     saveState(nextCount, target, nextLaps, selectedDhikr.id);
   };
 
-  // 2. RESET ACTION
   const handleReset = () => {
     if ('vibrate' in navigator) navigator.vibrate(40);
     setCount(0);
@@ -120,7 +113,6 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
     saveState(0, target, 0, selectedDhikr.id);
   };
 
-  // 3. SET ACTION (Open Modal)
   const openSetModal = () => {
     setSetCountInput(count.toString());
     setSetTargetInput(target.toString());
@@ -145,266 +137,211 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
   const progressPercentage = target > 0 ? Math.min(100, Math.round(((count % target) / target) * 100)) : 100;
 
   return (
-    <div className="flex-1 overflow-y-auto no-scrollbar scroll-container px-5 pt-8 pb-32 w-full">
-      <div className="content-limit w-full space-y-6">
-        {/* Page Header */}
-        <div className="flex items-center justify-between animate-fade-up">
-          <div>
-            <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-              Worship & Reflection
+    <div className="flex-1 overflow-y-auto no-scrollbar scroll-container px-4 sm:px-6 pt-5 pb-28 w-full bg-ivory dark:bg-[#14080D]">
+      <div className="content-limit w-full space-y-5">
+        {!embedded && (
+          <div className="flex items-center justify-between animate-fade-up">
+            <div>
+              <p className="text-xs font-medium text-maroon dark:text-gold-soft">Worship & Reflection</p>
+              <h1 className="text-2xl font-bold text-ink dark:text-ivory tracking-tight">Tracker & Dhikr</h1>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-maroon-deep text-gold flex items-center justify-center border border-gold/30">
+              <i className="fas fa-fingerprint text-base"></i>
+            </div>
+          </div>
+        )}
+
+        {/* Digital Dhikr Counter Card */}
+        <section className="card-premium !p-5 sm:!p-6 border-gold/35 animate-fade-up">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <span className="text-sm font-bold text-gold truncate">
+              {selectedDhikr.id === 'custom' && customName ? customName : selectedDhikr.name}
             </span>
-            <h1 className="text-2xl font-black text-emerald-950 dark:text-white tracking-tight">
-              Tracker & Dhikr
-            </h1>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-sm">
-            <i className="fas fa-fingerprint text-base"></i>
-          </div>
-        </div>
-
-        {/* ======================================================== */}
-        {/* DIGITAL DHIKR COUNTER CARD                               */}
-        {/* ======================================================== */}
-        <div className="card-premium !p-6 relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/20 to-teal-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/20 border-2 border-emerald-500/20 shadow-xl shadow-emerald-900/5 animate-fade-up stagger-1">
-          {/* Subtle Ambient Background Ring */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-emerald-500/[0.04] dark:bg-emerald-500/[0.02] pointer-events-none blur-2xl"></div>
-
-          {/* Top Bar: Dhikr Selector & Target Status */}
-          <div className="flex items-center justify-between mb-4 relative z-10">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                {selectedDhikr.id === 'custom' && customName ? customName : selectedDhikr.name}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-xs text-gold-soft/85 tabular-nums shrink-0">
               {laps > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider flex items-center gap-1">
-                  <i className="fas fa-trophy text-[8px]"></i>
-                  <span>Laps: {laps}</span>
-                </span>
+                <>
+                  <span className="font-semibold text-gold">Laps: {laps}</span>
+                  <span aria-hidden="true">·</span>
+                </>
               )}
-              <span className="text-[10px] font-black tabular-nums text-slate-400 dark:text-slate-500 px-2 py-0.5 rounded-lg bg-black/5 dark:bg-white/5">
-                Target: {target}
-              </span>
+              <span>Target: {target}</span>
             </div>
           </div>
 
-          {/* Arabic Calligraphy Phrase */}
-          <div className="text-center my-2 relative z-10">
-            <p className="arabic-font text-3xl sm:text-4xl font-bold text-emerald-950 dark:text-emerald-300 drop-shadow-sm leading-relaxed" dir="rtl">
+          {/* Arabic Phrase */}
+          <div className="text-center my-3">
+            <p className="arabic-font text-3xl sm:text-4xl font-bold text-white leading-relaxed" dir="rtl">
               {selectedDhikr.arabic}
             </p>
-            <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 italic mt-0.5">
-              "{selectedDhikr.meaning}"
+            <p className="text-xs text-gold-soft/85 mt-1">
+              {selectedDhikr.meaning}
             </p>
           </div>
 
-          {/* Progress Bar towards Target */}
-          <div className="w-full my-4 relative z-10">
-            <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-wider text-slate-400 mb-1.5 px-0.5">
-              <span>Current Progress</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-black">
+          {/* Progress Bar */}
+          <div className="w-full my-4">
+            <div className="flex justify-between items-center text-xs text-gold-soft/85 mb-1.5 tabular-nums">
+              <span>Progress</span>
+              <span className="font-semibold text-gold">
                 {count % target} / {target} ({progressPercentage}%)
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5">
-              <div 
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300 shadow-sm shadow-emerald-500/20"
+            <div className="w-full h-2 rounded-full bg-black/30 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gold transition-all duration-200"
                 style={{ width: `${progressPercentage}%` }}
               />
             </div>
           </div>
 
-          {/* Lap Completion Alert */}
           {justCompletedLap && (
-            <div className="mb-4 py-2 px-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-center text-xs font-black text-emerald-700 dark:text-emerald-300 animate-pop relative z-10 flex items-center justify-center gap-1.5">
-              <i className="fas fa-sparkles text-amber-500"></i>
-              <span>Alhamdulillah! Target reached!</span>
+            <div className="mb-4 py-2.5 px-3 bg-maroon-deep border border-gold/50 rounded-xl text-center text-xs font-semibold text-gold-soft animate-pop">
+              Alhamdulillah! Target reached.
             </div>
           )}
 
-          {/* THE MAIN COUNT BUTTON (Big, Tactile, Center) */}
-          <div className="flex justify-center my-4 relative z-10">
+          {/* Main Tactile Count Button */}
+          <div className="flex justify-center my-5">
             <button
+              type="button"
               onClick={handleCount}
-              className={`w-44 h-44 rounded-full flex flex-col items-center justify-center relative transition-all duration-200 select-none cursor-pointer ${
-                isPressing 
-                  ? 'scale-95 shadow-inner' 
-                  : 'hover:scale-[1.02] active:scale-95'
-              } bg-gradient-to-b from-emerald-500 to-teal-600 dark:from-emerald-600 dark:to-teal-700 text-white shadow-2xl shadow-emerald-600/30 border-4 border-white/30 dark:border-white/10`}
+              className={`w-44 h-44 rounded-full flex flex-col items-center justify-center relative transition-transform duration-150 select-none cursor-pointer bg-maroon-deep hover:bg-maroon text-white border-4 border-gold/60 shadow-lg ${
+                isPressing ? 'scale-95' : 'active:scale-95'
+              }`}
             >
-              {/* Ripple Ring */}
-              <div className="absolute inset-2 rounded-full border border-white/20 pointer-events-none"></div>
-
-              {/* Digital Count Display */}
-              <span className="text-5xl font-black tabular-nums tracking-tighter leading-none mb-1 drop-shadow-md">
+              <div className="absolute inset-2 rounded-full border border-gold/30 pointer-events-none"></div>
+              <span className="text-5xl font-bold tabular-nums tracking-tight leading-none mb-1.5">
                 {count}
               </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-emerald-100 opacity-90 flex items-center gap-1">
-                <i className="fas fa-hand-pointer text-[9px]"></i>
+              <span className="text-xs font-semibold uppercase tracking-widest text-gold-soft flex items-center gap-1.5">
+                <i className="fas fa-hand-pointer text-[11px] text-gold"></i>
                 <span>COUNT</span>
               </span>
             </button>
           </div>
 
-          {/* CONTROLS ROW: RESET BUTTON & SET BUTTON */}
-          <div className="flex items-center justify-center gap-4 mt-6 pt-4 border-t border-black/5 dark:border-white/5 relative z-10">
-            {/* RESET BUTTON */}
+          {/* Reset & Set Target Controls */}
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-gold/20">
             <button
+              type="button"
               onClick={handleReset}
-              className="flex-1 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 border border-black/5 dark:border-white/5 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-sm"
-              title="Reset Count to 0"
+              className="min-h-[44px] px-4 rounded-xl bg-maroon-deep hover:bg-maroon text-white border border-gold/30 font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all"
             >
-              <i className="fas fa-rotate-left text-xs"></i>
-              <span className="uppercase tracking-wider text-[10px] font-black">Reset</span>
+              <i className="fas fa-rotate-left text-xs text-gold-soft"></i>
+              <span>{t('reset')}</span>
             </button>
 
-            {/* SET BUTTON */}
             <button
+              type="button"
               onClick={openSetModal}
-              className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-md shadow-emerald-600/20"
-              title="Set Target and Dhikr"
+              className="min-h-[44px] px-4 rounded-xl bg-gold hover:bg-gold-soft text-maroon-deep font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all"
             >
               <i className="fas fa-sliders text-xs"></i>
-              <span className="uppercase tracking-wider text-[10px] font-black">Set Target</span>
+              <span>Set Target</span>
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* ======================================================== */}
-        {/* WORSHIP HUB SHORTCUTS (Quran, Fasting, Qibla, Women)     */}
-        {/* ======================================================== */}
-        <div className="space-y-3 animate-fade-up stagger-2">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-black text-slate-800 dark:text-slate-200 tracking-tight">
-              Worship Trackers
-            </h3>
-            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">
-              My Path
-            </span>
-          </div>
+        {/* Worship Hub Shortcuts */}
+        <section className="space-y-2.5 animate-fade-up stagger-1">
+          <h2 className="text-sm font-bold text-ink dark:text-ivory px-0.5">Worship Trackers</h2>
 
-          <div className="grid grid-cols-1 gap-3">
-            {/* Quran Tracker Card with Page No */}
-            <div 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
               onClick={() => setCurrentView('quran')}
-              className="card-premium flex items-center gap-4 cursor-pointer hover:scale-[1.01] active:scale-98 transition-all !p-4 border-amber-500/20 hover:border-amber-400"
+              className="card-premium !p-4 min-h-[68px] flex items-center gap-3.5 text-left hover:border-gold active:scale-[0.98]"
             >
-              <div className="w-13 h-13 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
+              <div className="w-11 h-11 bg-maroon-deep text-gold border border-gold/30 rounded-xl flex items-center justify-center text-lg shrink-0">
                 <i className="fas fa-book-open"></i>
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-black text-emerald-950 dark:text-white text-base tracking-tight truncate">
-                    {t('quran')}
-                  </h3>
-                  {state.quranProgress.page && (
-                    <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-black uppercase tracking-wider">
-                      Page {state.quranProgress.page}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  {state.quranProgress.surah 
-                    ? `${state.quranProgress.surah}${state.quranProgress.ayah ? `, v. ${state.quranProgress.ayah}` : ''}${state.quranProgress.juz ? ` • Juz ${state.quranProgress.juz}` : ''}`
-                    : 'Tap to log your daily reading'}
+                <h3 className="font-bold text-white text-sm truncate">{t('quran')}</h3>
+                <p className="text-xs text-gold-soft/85 truncate mt-0.5">
+                  {state.quranProgress.surah
+                    ? `${state.quranProgress.surah}${state.quranProgress.page ? ` · Page ${state.quranProgress.page}` : ''}`
+                    : 'Log daily reading'}
                 </p>
               </div>
-              <i className="fas fa-chevron-right text-slate-300 text-xs"></i>
-            </div>
+              <i className="fas fa-chevron-right text-gold-soft/75 text-xs shrink-0"></i>
+            </button>
 
-            {/* Fasting Tracker */}
-            <div 
+            <button
+              type="button"
               onClick={() => setCurrentView('fasting')}
-              className="card-premium flex items-center gap-4 cursor-pointer hover:scale-[1.01] active:scale-98 transition-all !p-4 border-blue-500/20 hover:border-blue-400"
+              className="card-premium !p-4 min-h-[68px] flex items-center gap-3.5 text-left hover:border-gold active:scale-[0.98]"
             >
-              <div className="w-13 h-13 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
+              <div className="w-11 h-11 bg-maroon-deep text-gold border border-gold/30 rounded-xl flex items-center justify-center text-lg shrink-0">
                 <i className="fas fa-moon"></i>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-black text-emerald-950 dark:text-white text-base tracking-tight truncate">
-                  {t('fasting')}
-                </h3>
-                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  Ramadan & Sunnah voluntary fasts
+                <h3 className="font-bold text-white text-sm truncate">{t('fasting')}</h3>
+                <p className="text-xs text-gold-soft/85 truncate mt-0.5">
+                  Ramadan & Sunnah fasts
                 </p>
               </div>
-              <i className="fas fa-chevron-right text-slate-300 text-xs"></i>
-            </div>
+              <i className="fas fa-chevron-right text-gold-soft/75 text-xs shrink-0"></i>
+            </button>
 
-            {/* Qibla Direction */}
-            <div 
+            <button
+              type="button"
               onClick={() => setCurrentView('qibla')}
-              className="card-premium flex items-center gap-4 cursor-pointer hover:scale-[1.01] active:scale-98 transition-all !p-4 border-emerald-500/20 hover:border-emerald-400"
+              className="card-premium !p-4 min-h-[68px] flex items-center gap-3.5 text-left hover:border-gold active:scale-[0.98]"
             >
-              <div className="w-13 h-13 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
+              <div className="w-11 h-11 bg-maroon-deep text-gold border border-gold/30 rounded-xl flex items-center justify-center text-lg shrink-0">
                 <i className="fas fa-compass"></i>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-black text-emerald-950 dark:text-white text-base tracking-tight truncate">
-                  {t('qibla')}
-                </h3>
-                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  Accurate direction towards the Holy Kaaba
+                <h3 className="font-bold text-white text-sm truncate">{t('qibla')}</h3>
+                <p className="text-xs text-gold-soft/85 truncate mt-0.5">
+                  Direction towards the Kaaba
                 </p>
               </div>
-              <i className="fas fa-chevron-right text-slate-300 text-xs"></i>
-            </div>
+              <i className="fas fa-chevron-right text-gold-soft/75 text-xs shrink-0"></i>
+            </button>
 
-            {/* Women's Space (if user is female) */}
             {state.profile.sex === 'female' && (
-              <div 
+              <button
+                type="button"
                 onClick={() => setCurrentView('women')}
-                className="card-premium flex items-center gap-4 cursor-pointer hover:scale-[1.01] active:scale-98 transition-all !p-4 border-rose-500/20 hover:border-rose-400"
+                className="card-premium !p-4 min-h-[68px] flex items-center gap-3.5 text-left hover:border-gold active:scale-[0.98]"
               >
-                <div className="w-13 h-13 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
+                <div className="w-11 h-11 bg-maroon-deep text-gold border border-gold/30 rounded-xl flex items-center justify-center text-lg shrink-0">
                   <i className="fas fa-leaf"></i>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-black text-emerald-950 dark:text-white text-base tracking-tight truncate">
-                    {t('womensSpace')}
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    Health cycle & worship exemption tracker
+                  <h3 className="font-bold text-white text-sm truncate">{t('womensSpace')}</h3>
+                  <p className="text-xs text-gold-soft/85 truncate mt-0.5">
+                    Cycle & exemption tracker
                   </p>
                 </div>
-                <i className="fas fa-chevron-right text-slate-300 text-xs"></i>
-              </div>
+                <i className="fas fa-chevron-right text-gold-soft/75 text-xs shrink-0"></i>
+              </button>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* ======================================================== */}
-        {/* SET MODAL: CONFIG TARGET, COUNT, AND DHIKR PHRASE        */}
-        {/* ======================================================== */}
+        {/* Set Target Modal */}
         {isSetModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white dark:bg-slate-900 border border-black/10 dark:border-white/10 rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4 animate-pop">
-              <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/5">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-sm">
-                    <i className="fas fa-sliders"></i>
-                  </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    Set Dhikr & Target
-                  </h3>
-                </div>
-                <button 
+          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <div className="bg-maroon-burgundy text-white border border-gold/35 rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md shadow-xl space-y-4 animate-pop max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between pb-3 border-b border-gold/20">
+                <h3 className="text-base font-bold text-white">Set Dhikr & Target</h3>
+                <button
+                  type="button"
                   onClick={() => setIsSetModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 text-slate-400 hover:text-slate-600 flex items-center justify-center"
+                  aria-label="Close"
+                  className="w-10 h-10 rounded-full bg-maroon-deep border border-gold/25 text-gold-soft flex items-center justify-center"
                 >
                   <i className="fas fa-xmark text-sm"></i>
                 </button>
               </div>
 
-              {/* Dhikr Phrase Selector */}
               <div>
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+                <label className="text-xs font-semibold text-gold-soft block mb-2">
                   Select Recitation
                 </label>
-                <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto no-scrollbar">
+                <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto no-scrollbar">
                   {DHIKR_OPTIONS.map(d => (
                     <button
                       key={d.id}
@@ -415,32 +352,31 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
                       }}
                       className={`p-2.5 rounded-xl border text-left transition-all ${
                         selectedDhikrId === d.id
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300'
-                          : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400'
+                          ? 'border-gold bg-maroon text-white ring-1 ring-gold/50'
+                          : 'border-gold/20 bg-maroon-deep/70 text-white/90 hover:border-gold/50'
                       }`}
                     >
-                      <p className="text-xs font-black truncate">{d.name}</p>
-                      <p className="arabic-font text-xs text-slate-400 truncate" dir="rtl">{d.arabic}</p>
+                      <p className="text-xs font-bold truncate">{d.name}</p>
+                      <p className="arabic-font text-xs text-gold-soft truncate" dir="rtl">{d.arabic}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Target Quick Presets */}
               <div>
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">
+                <label className="text-xs font-semibold text-gold-soft block mb-2">
                   Target Goal
                 </label>
-                <div className="flex gap-1.5 flex-wrap mb-2">
+                <div className="flex gap-1.5 flex-wrap mb-2.5">
                   {PRESET_TARGETS.map(val => (
                     <button
                       key={val}
                       type="button"
                       onClick={() => setSetTargetInput(val.toString())}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                      className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold tabular-nums transition-colors ${
                         setTargetInput === val.toString()
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                          ? 'bg-gold text-maroon-deep font-bold'
+                          : 'bg-maroon-deep text-gold-soft border border-gold/25'
                       }`}
                     >
                       {val}
@@ -452,14 +388,12 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
                   min="1"
                   value={setTargetInput}
                   onChange={(e) => setSetTargetInput(e.target.value)}
-                  placeholder="Custom Target"
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                  className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 rounded-xl font-semibold text-sm text-ink dark:text-ivory outline-none focus:border-gold tabular-nums"
                 />
               </div>
 
-              {/* Current Count Input */}
               <div>
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">
+                <label className="text-xs font-semibold text-gold-soft block mb-1.5">
                   Set Current Count
                 </label>
                 <input
@@ -467,24 +401,22 @@ const TrackerPage: React.FC<TrackerPageProps> = ({ state, setCurrentView, update
                   min="0"
                   value={setCountInput}
                   onChange={(e) => setSetCountInput(e.target.value)}
-                  placeholder="Start from count"
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                  className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 rounded-xl font-semibold text-sm text-ink dark:text-ivory outline-none focus:border-gold tabular-nums"
                 />
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsSetModalOpen(false)}
-                  className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs text-slate-600 dark:text-slate-300"
+                  className="min-h-[44px] rounded-xl bg-maroon-deep border border-gold/25 font-semibold text-xs text-gold-soft"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleApplySet}
-                  className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-xs text-white shadow-md shadow-emerald-600/20"
+                  className="min-h-[44px] rounded-xl bg-gold hover:bg-gold-soft font-bold text-xs text-maroon-deep"
                 >
                   Apply & Save
                 </button>

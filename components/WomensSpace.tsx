@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserData, PrayerTimings, HealthPeriod } from '../types';
+import { UserData, PrayerTimings } from '../types';
 
 interface WomensSpaceProps {
   state: UserData & { todayTimings: PrayerTimings | null };
@@ -22,63 +22,173 @@ const WomensSpace: React.FC<WomensSpaceProps> = ({ state, toggleHayd, addHealthP
     setNewEnd('');
   };
 
-  const recentPeriods = state.healthPeriods.slice(-2).reverse();
+  const recentPeriods = state.healthPeriods.slice(-5).reverse();
 
   return (
-    <div className="flex flex-col h-full bg-[#fdfbf7] dark:bg-slate-950 view-transition overflow-hidden">
-      <div className="p-4 pt-10 pb-6 bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white shrink-0 shadow-lg rounded-b-[32px]">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentView('dashboard')} className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-xl active:scale-95 transition-transform"><i className="fas fa-chevron-left text-xs"></i></button>
-          <h1 className="text-lg font-black tracking-tight">{t('womensSpace')}</h1>
+    <div className="flex flex-col h-full bg-ivory dark:bg-[#14080D] view-transition overflow-hidden">
+      {/* Deep Maroon Header */}
+      <header className="bg-maroon-deep text-white px-4 sm:px-6 pt-10 pb-5 shrink-0 border-b border-gold/25">
+        <div className="content-limit flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setCurrentView('dashboard')}
+              aria-label={t('back')}
+              className="w-11 h-11 rounded-xl bg-white/10 border border-gold/25 flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-all shrink-0"
+            >
+              <i className="fas fa-chevron-left text-xs"></i>
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold tracking-tight truncate">{t('womensSpace')}</h1>
+              <p className="text-xs text-gold-soft/85 truncate">{t('haydMode')}</p>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-gold/25 flex items-center justify-center text-gold shrink-0">
+            <i className="fas fa-leaf text-sm"></i>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="flex-1 p-4 flex flex-col justify-around overflow-hidden gap-4">
-        <div className={`p-6 rounded-3xl text-center border-2 transition-all duration-500 ${state.isHaydNifas ? 'border-rose-200 bg-gradient-to-br from-rose-50 to-white dark:from-rose-950/20 dark:to-slate-900' : 'border-emerald-50 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/10 dark:to-slate-900 shadow-sm'} shrink-0`}>
-          <div className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-3 text-2xl transition-all duration-500 ${state.isHaydNifas ? 'bg-rose-500 text-white shadow-lg rotate-12 scale-110' : 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700'}`}><i className="fas fa-droplet"></i></div>
-          <h2 className="text-xs font-black text-emerald-950 dark:text-emerald-50 mb-3">{t('haydMode')}</h2>
-          <button onClick={() => toggleHayd(!state.isHaydNifas)} className={`w-full py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all shadow-xl active:scale-95 ${state.isHaydNifas ? 'bg-rose-600 text-white shadow-rose-900/20' : 'bg-emerald-950 dark:bg-emerald-600 text-white shadow-emerald-950/20'}`}>{state.isHaydNifas ? t('inactive') : t('active')}</button>
-        </div>
-
-        <div className="flex-1 flex flex-col justify-start overflow-hidden">
-          <div className="flex items-center justify-between mb-3 shrink-0 px-1">
-            <h3 className="text-[10px] font-black text-emerald-950 dark:text-emerald-50 uppercase tracking-widest flex items-center gap-2"><i className="fas fa-history text-gold-500"></i> Recent Records</h3>
-            <button onClick={() => setShowAdd(!showAdd)} className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${showAdd ? 'bg-rose-50 text-rose-500 border border-rose-100' : 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 border border-emerald-100 dark:border-emerald-800'}`}><i className={`fas ${showAdd ? 'fa-times' : 'fa-plus'} text-[10px]`}></i></button>
+      <div className="scroll-container px-4 sm:px-6 pt-5 pb-24 w-full">
+        <div className="content-limit space-y-5">
+          {/* Status Toggle Card (Maroon) */}
+          <div
+            className={`card-premium !p-6 text-center transition-colors animate-fade-up ${
+              state.isHaydNifas
+                ? '!bg-maroon border-gold/60'
+                : 'border-gold/30'
+            }`}
+          >
+            <div
+              className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-3 text-xl border transition-colors ${
+                state.isHaydNifas
+                  ? 'bg-gold text-maroon-deep border-gold'
+                  : 'bg-maroon-deep text-gold border-gold/30'
+              }`}
+            >
+              <i className="fas fa-droplet"></i>
+            </div>
+            <h2 className="text-base font-bold text-white mb-1">{t('haydMode')}</h2>
+            <p className="text-xs text-gold-soft/85 mb-4">
+              {state.isHaydNifas ? t('excused') : 'Currently not in an excused period'}
+            </p>
+            <button
+              type="button"
+              onClick={() => toggleHayd(!state.isHaydNifas)}
+              className={`w-full min-h-[48px] rounded-xl font-bold text-sm transition-all active:scale-[0.99] ${
+                state.isHaydNifas
+                  ? 'bg-gold hover:bg-gold-soft text-maroon-deep'
+                  : 'bg-maroon-deep hover:bg-maroon text-white border border-gold/40'
+              }`}
+            >
+              {state.isHaydNifas ? t('inactive') : t('active')}
+            </button>
           </div>
 
-          <div className="flex-1 flex flex-col gap-3 overflow-y-auto no-scrollbar">
+          {/* Records Header & List */}
+          <section className="space-y-3 animate-fade-up stagger-1">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div className="flex items-center gap-2">
+                <i className="fas fa-history text-gold text-xs"></i>
+                <h3 className="text-sm font-bold text-ink dark:text-ivory">Recent Records</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdd(!showAdd)}
+                aria-label={showAdd ? 'Close form' : 'Add period entry'}
+                className="min-h-[40px] px-3.5 rounded-xl bg-maroon text-white border border-gold/30 hover:bg-maroon-burgundy text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              >
+                <i className={`fas ${showAdd ? 'fa-times' : 'fa-plus'} text-xs text-gold-soft`}></i>
+                <span>{showAdd ? 'Cancel' : 'Add'}</span>
+              </button>
+            </div>
+
             {showAdd ? (
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-emerald-100 dark:border-emerald-800 shadow-xl animate-fade-up space-y-4 shrink-0">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1"><label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date</label><input type="date" value={newStart} onChange={e => setNewStart(e.target.value)} className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-[10px] outline-none font-black text-emerald-950 dark:text-emerald-50" /></div>
-                  <div className="space-y-1"><label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-1">End Date</label><input type="date" value={newEnd} onChange={e => setNewEnd(e.target.value)} className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-[10px] outline-none font-black text-emerald-950 dark:text-emerald-50" /></div>
+              <div className="card-premium !p-5 space-y-4 animate-fade-up">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-gold-soft block">Start Date</label>
+                    <input
+                      type="date"
+                      value={newStart}
+                      onChange={e => setNewStart(e.target.value)}
+                      className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-gold-soft block">End Date (Optional)</label>
+                    <input
+                      type="date"
+                      value={newEnd}
+                      onChange={e => setNewEnd(e.target.value)}
+                      className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none"
+                    />
+                  </div>
                 </div>
-                <button onClick={handleAdd} className="w-full py-4 bg-emerald-950 dark:bg-emerald-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-transform">Save Entry</button>
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="w-full min-h-[48px] bg-gold hover:bg-gold-soft text-maroon-deep rounded-xl font-bold text-sm transition-colors active:scale-[0.99]"
+                >
+                  Save Entry
+                </button>
+              </div>
+            ) : recentPeriods.length > 0 ? (
+              <div className="space-y-2.5">
+                {recentPeriods.map(p => (
+                  <div
+                    key={p.id}
+                    className="card-premium !p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 bg-maroon-deep text-gold border border-gold/30 rounded-xl flex items-center justify-center text-sm shrink-0">
+                        <i className="fas fa-droplet"></i>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white truncate tabular-nums">
+                          {p.start.split('T')[0]}{p.end ? ` — ${p.end.split('T')[0]}` : ''}
+                        </p>
+                        <p className="text-xs text-gold-soft/85">Excused Period</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeHealthPeriod(p.id)}
+                      aria-label="Delete period entry"
+                      className="w-10 h-10 rounded-xl bg-maroon-deep border border-gold/25 text-gold-soft hover:text-rose-200 flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <i className="fas fa-trash text-xs"></i>
+                    </button>
+                  </div>
+                ))}
               </div>
             ) : (
-              recentPeriods.map(p => (
-                <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-50 dark:border-emerald-900/10 shadow-sm flex items-center justify-between shrink-0 hover:bg-emerald-50/10 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-rose-50 dark:bg-rose-900/20 text-rose-500 rounded-xl flex items-center justify-center text-sm shadow-sm"><i className="fas fa-tint"></i></div>
-                    <div>
-                      <p className="text-[11px] font-black text-emerald-950 dark:text-emerald-50 leading-none mb-1">{p.start.split('T')[0]}</p>
-                      <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest">Excused Period</p>
-                    </div>
-                  </div>
-                  <button onClick={() => removeHealthPeriod(p.id)} className="w-8 h-8 text-rose-300 hover:text-rose-500 transition-colors active:scale-90"><i className="fas fa-trash text-[10px]"></i></button>
-                </div>
-              ))
+              <div className="card-premium !p-8 border-dashed border-gold/40 text-center space-y-2">
+                <i className="fas fa-scroll text-xl text-gold"></i>
+                <p className="text-xs text-gold-soft/85">No period history recorded</p>
+              </div>
             )}
-            {!showAdd && recentPeriods.length === 0 && <div className="flex-1 min-h-[100px] border-2 border-dashed border-emerald-100 dark:border-emerald-900/20 rounded-[32px] flex flex-col items-center justify-center text-[10px] text-slate-300 font-black uppercase tracking-widest gap-2 opacity-50"><i className="fas fa-scroll text-xl"></i> No history</div>}
-          </div>
-        </div>
+          </section>
 
-        <div className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-900/10 dark:to-slate-900 p-4 rounded-3xl border border-amber-100 dark:border-amber-900/20 shrink-0">
-          <h3 className="font-black text-amber-800 dark:text-amber-500 text-[10px] mb-2 flex items-center gap-2 uppercase tracking-widest"><i className="fas fa-circle-info"></i> Divine Ease</h3>
-          <ul className="space-y-2 text-[9px] text-amber-900/80 dark:text-slate-400 font-bold leading-relaxed">
-            <li className="flex gap-2"><i className="fas fa-check-circle text-amber-500 shrink-0"></i> <span>Daily prayers during periods are <b>exempted</b> and do not need to be made up.</span></li>
-            <li className="flex gap-2"><i className="fas fa-exclamation-circle text-amber-500 shrink-0"></i> <span>Ramadan fasts missed must be made up (Qada) later in the year.</span></li>
-          </ul>
+          {/* Guidance Card (Maroon) */}
+          <div className="card-premium !p-5 space-y-3 border-gold/35 animate-fade-up stagger-2">
+            <h3 className="font-bold text-gold text-sm flex items-center gap-2">
+              <i className="fas fa-circle-info"></i>
+              <span>Divine Ease</span>
+            </h3>
+            <ul className="space-y-2.5 text-xs text-[#F2E6EA] leading-relaxed">
+              <li className="flex items-start gap-2.5">
+                <i className="fas fa-check-circle text-gold shrink-0 mt-0.5"></i>
+                <span>
+                  Daily prayers during periods are <strong className="text-white">exempted</strong> and do not need to be made up.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <i className="fas fa-exclamation-circle text-gold-soft shrink-0 mt-0.5"></i>
+                <span>Ramadan fasts missed must be made up (Qada) later in the year.</span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

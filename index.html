@@ -2,63 +2,86 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4A0018">
+    <meta name="description" content="IBADATHI is a beautifully designed Islamic worship companion created to help Muslims stay consistent, mindful, and connected to their daily acts of worship.">
     <title>Ibadathi - My Worship Companion</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              maroon: {
+                DEFAULT: '#800020',
+                deep: '#4A0018',
+                burgundy: '#5B1025',
+                soft: '#F5E6EA',
+              },
+              gold: {
+                DEFAULT: '#D4AF37',
+                soft: '#E8D59A',
+                muted: '#B89427',
+              },
+              ivory: '#FAF7F2',
+              ink: {
+                DEFAULT: '#292329',
+                secondary: '#777078',
+              }
+            },
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', 'Noto Sans Malayalam', 'Noto Sans Tamil', 'sans-serif'],
+              arabic: ['Noto Sans Arabic', 'Amiri', 'serif'],
+              display: ['Plus Jakarta Sans', 'sans-serif'],
+            }
+          }
+        }
+      };
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap');
-      
+      @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
       :root {
-        --navy-950: #020617;
-        --navy-900: #0f172a;
-        --emerald-600: #059669;
-        --emerald-500: #10b981;
-        --gold-500: #f59e0b;
-        --teal-500: #14b8a6;
-        --ivory: #FCF9F2;
-        
-        /* Mesh Gradients */
-        --mesh-g1: rgba(16, 185, 129, 0.12);
-        --mesh-g2: rgba(20, 184, 166, 0.08);
-        --mesh-g3: rgba(245, 158, 11, 0.05);
+        --maroon-primary: #800020;
+        --maroon-deep: #4A0018;
+        --burgundy-dark: #5B1025;
+        --gold-primary: #D4AF37;
+        --gold-soft: #E8D59A;
+        --bg-canvas: #FAF7F2;
+        --bg-surface: #5B1025;
+        --text-primary: #292329;
+        --text-secondary: #777078;
+        --border-subtle: rgba(128, 0, 32, 0.14);
+        --border-gold: rgba(212, 175, 55, 0.35);
       }
 
       .dark {
-        --mesh-g1: rgba(16, 185, 129, 0.12);
-        --mesh-g2: rgba(20, 184, 166, 0.08);
-        --mesh-g3: rgba(245, 158, 11, 0.05);
+        --bg-canvas: #14080D;
+        --bg-surface: #3A0A19;
+        --text-primary: #FAF7F2;
+        --text-secondary: #BFB3BA;
+        --border-subtle: rgba(232, 213, 154, 0.16);
+        --border-gold: rgba(212, 175, 55, 0.32);
       }
 
       * {
         box-sizing: border-box;
-        margin: 0;
-        padding: 0;
         -webkit-tap-highlight-color: transparent;
-      }
-
-      *::-webkit-scrollbar {
-        display: none;
       }
 
       html, body {
         height: 100%;
         width: 100%;
-        overflow: hidden; 
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Noto Sans Tamil', sans-serif;
         -webkit-font-smoothing: antialiased;
-        transition: background-color 0.5s ease;
-      }
-
-      body {
-        background-color: var(--ivory);
-        color: #1e293b;
-      }
-
-      body.dark-mode-active {
-        background-color: var(--navy-950);
-        color: #f8fafc;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
       }
 
       #root {
@@ -66,172 +89,21 @@
         width: 100%;
       }
 
-      .arabic-font { 
-        font-family: 'Noto Sans Arabic', 'Amiri', serif; 
-        line-height: 1.4;
+      .arabic-font {
+        font-family: 'Amiri', 'Noto Sans Arabic', serif;
+        line-height: 1.65;
       }
 
       .font-title-ar {
-        font-family: 'Noto Sans Arabic', sans-serif;
-        font-weight: 900;
+        font-family: 'Noto Sans Arabic', 'Amiri', serif;
+        font-weight: 800;
       }
 
       .font-title-en {
-        font-family: 'Quicksand', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 700;
-        letter-spacing: 0.15em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-      }
-      
-      .bg-mesh {
-        background-image: 
-          radial-gradient(at 0% 0%, var(--mesh-g1) 0px, transparent 50%),
-          radial-gradient(at 100% 0%, var(--mesh-g2) 0px, transparent 50%),
-          radial-gradient(at 100% 100%, var(--mesh-g3) 0px, transparent 50%),
-          radial-gradient(at 0% 100%, rgba(5, 150, 105, 0.1) 0px, transparent 50%);
-        background-attachment: fixed;
-      }
-
-      /* Starfield CSS */
-      .starfield {
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        pointer-events: auto;
-        overflow: hidden;
-        transform: translateZ(0);
-        opacity: 0;
-        transition: opacity 1s ease;
-      }
-
-      .dark .starfield {
-        opacity: 1;
-      }
-
-      .star {
-        position: absolute;
-        background: white;
-        border-radius: 50%;
-        opacity: 0;
-        box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.2);
-        transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
-      }
-
-      .star.glow {
-        box-shadow: 0 0 12px 4px rgba(255, 255, 255, 0.8);
-        transform: scale(2);
-      }
-
-      @keyframes twinkle {
-        0%, 100% { opacity: 0; transform: scale(0.6); }
-        50% { opacity: var(--max-opacity); transform: scale(1); }
-      }
-
-      .twinkle-slow { animation: twinkle 8s infinite ease-in-out; }
-      .twinkle-med { animation: twinkle 5s infinite ease-in-out; }
-      .twinkle-fast { animation: twinkle 3s infinite ease-in-out; }
-
-      /* Crescent Moon Glow */
-      .moon-glow {
-        position: fixed;
-        top: 10%;
-        right: 15%;
-        width: 150px;
-        height: 150px;
-        z-index: -1;
-        pointer-events: none;
-        opacity: 0;
-        filter: blur(20px);
-        background: radial-gradient(circle, #fcd34d 0%, transparent 70%);
-        animation: pulseMoon 10s infinite ease-in-out;
-        transition: opacity 1s ease;
-      }
-
-      .dark .moon-glow {
-        opacity: 0.15;
-      }
-
-      .moon-svg {
-        position: fixed;
-        top: 8%;
-        right: 18%;
-        z-index: -1;
-        width: 40px;
-        height: 40px;
-        color: #fef3c7;
-        opacity: 0;
-        filter: drop-shadow(0 0 10px rgba(252, 211, 77, 0.4));
-        animation: pulseMoon 10s infinite ease-in-out;
-        transition: opacity 1s ease;
-      }
-
-      .dark .moon-svg {
-        opacity: 0.4;
-      }
-
-      @keyframes pulseMoon {
-        0%, 100% { opacity: 0.3; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(1.1); }
-      }
-
-      /* Eco Mode override */
-      body.eco-mode .twinkle-slow,
-      body.eco-mode .twinkle-med,
-      body.eco-mode .twinkle-fast {
-        animation-duration: 15s;
-        opacity: 0.2 !important;
-      }
-      body.eco-mode .moon-glow,
-      body.eco-mode .moon-svg {
-        animation: none;
-      }
-
-      .ripple {
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        transform: scale(0);
-        animation: rippleEffect 0.6s linear;
-        pointer-events: none;
-      }
-
-      @keyframes rippleEffect {
-        to { transform: scale(4); opacity: 0; }
-      }
-
-      .animate-fade-up {
-        animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        opacity: 0;
-      }
-
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      .animate-pop {
-        animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      }
-
-      @keyframes pop {
-        0% { transform: scale(0.95); opacity: 0; }
-        100% { transform: scale(1); opacity: 1; }
-      }
-
-      .animate-float {
-        animation: float 6s ease-in-out infinite;
-      }
-
-      @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-15px); }
-      }
-
-      .glass-morphism {
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
       }
 
       .app-viewport {
@@ -240,122 +112,166 @@
         flex-direction: column;
         width: 100%;
         height: 100%;
-        margin: 0 auto;
         overflow: hidden;
-        transition: background-color 0.5s ease;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        transition: background-color 0.25s ease, color 0.25s ease;
       }
 
       .scroll-container {
         flex: 1;
         overflow-y: auto;
+        overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 140px;
+        padding-bottom: 104px;
       }
 
       .content-limit {
-        max-width: 480px;
+        max-width: 720px;
         margin-left: auto;
         margin-right: auto;
         width: 100%;
       }
 
       .card-premium {
-        background: #ffffff;
-        border-radius: 32px;
-        padding: 24px;
-        box-shadow: 0 12px 30px -10px rgba(0,0,0,0.06);
-        border: 1px solid rgba(0,0,0,0.02);
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        background-color: var(--bg-surface);
+        color: #FAF7F2;
+        border-radius: 20px;
+        padding: 20px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        box-shadow: 0 4px 16px rgba(74, 0, 24, 0.12);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
       }
 
       .dark .card-premium {
-        background: #0f172a;
-        border: 1px solid rgba(255,255,255,0.05);
-        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.4);
-        background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(2, 6, 23, 0.9));
+        background-color: var(--bg-surface);
+        color: #FAF7F2;
+        border-color: rgba(212, 175, 55, 0.25);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
       }
 
       .bottom-nav {
         position: fixed;
-        bottom: 24px;
-        left: 20px;
-        right: 20px;
-        height: 80px;
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        border: 1px solid rgba(0, 0, 0, 0.04);
+        bottom: 0;
+        left: 0;
+        right: 0;
+        min-height: 64px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(212, 175, 55, 0.28);
         display: flex;
         justify-content: space-around;
         align-items: center;
-        border-radius: 32px;
-        z-index: 100;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.1);
-        transition: all 0.5s ease;
+        z-index: 90;
+        box-shadow: 0 -4px 20px rgba(74, 0, 24, 0.06);
       }
 
       .dark .bottom-nav {
-        background: rgba(15, 23, 42, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        background: rgba(31, 14, 22, 0.96);
+        border-top: 1px solid rgba(212, 175, 55, 0.22);
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
       }
 
       .nav-item {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         flex: 1;
-        gap: 8px;
-        color: #94a3b8;
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        min-height: 56px;
+        padding: 6px 4px;
+        gap: 4px;
+        color: #777078;
+        transition: color 0.2s ease, transform 0.2s ease;
+        cursor: pointer;
       }
 
       .dark .nav-item {
-        color: #64748b;
+        color: #9C8E96;
       }
 
       .nav-item.active {
-        color: var(--emerald-600);
-        transform: translateY(-4px);
+        color: #800020;
       }
 
       .dark .nav-item.active {
-        color: var(--emerald-500);
+        color: #E8D59A;
       }
 
-      .nav-item.active i {
-        filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.6));
-      }
-
-      .stagger-1 { animation-delay: 0.1s; }
-      .stagger-2 { animation-delay: 0.2s; }
-      .stagger-3 { animation-delay: 0.3s; }
-      .stagger-4 { animation-delay: 0.4s; }
-
-      .btn-ripple {
-        position: relative;
-        overflow: hidden;
-        transition: all 0.3s ease;
-      }
-      .btn-ripple:active {
-        transform: scale(0.96);
-      }
-      
-      .view-transition {
-        animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      
-      @keyframes slideIn {
-        from { transform: translateX(30px); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
+      .nav-item.active::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        width: 28px;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+        background-color: #D4AF37;
       }
 
       .no-scrollbar::-webkit-scrollbar {
         display: none;
       }
-      
-      .bg-ivory { background-color: var(--ivory); }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes pop {
+        0% { transform: scale(0.96); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
+      @keyframes slideIn {
+        from { transform: translateX(16px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+
+      .animate-fade-in {
+        animation: fadeIn 0.22s ease-out forwards;
+      }
+
+      .animate-fade-up {
+        animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .animate-pop {
+        animation: pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .view-transition {
+        animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .stagger-1 { animation-delay: 0.04s; }
+      .stagger-2 { animation-delay: 0.08s; }
+      .stagger-3 { animation-delay: 0.12s; }
+      .stagger-4 { animation-delay: 0.16s; }
+      .stagger-5 { animation-delay: 0.20s; }
+
+      .bg-ivory {
+        background-color: var(--bg-canvas);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
 <script type="importmap">
 {
@@ -366,79 +282,9 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
 </head>
-<body class="bg-mesh">
-    <div id="starfield" class="starfield"></div>
-    <div class="moon-glow"></div>
-    <svg class="moon-svg" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 3c.132 0 .263 0 .393.007a9 9 0 0 0 7.599 15.152 9 9 0 1 1-7.992-15.159z"/>
-    </svg>
+<body>
     <div id="root"></div>
-    
-    <script>
-      // Performance heuristic for Eco Mode
-      const isLowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-      if (isLowEnd) {
-        document.body.classList.add('eco-mode');
-      }
-
-      // Procedural Star Generation
-      const starfield = document.getElementById('starfield');
-      const starCount = isLowEnd ? 30 : 60;
-      const speeds = ['twinkle-slow', 'twinkle-med', 'twinkle-fast'];
-      const stars = [];
-      
-      for (let i = 0; i < starCount; i++) {
-        const star = document.createElement('div');
-        star.className = 'star ' + speeds[Math.floor(Math.random() * speeds.length)];
-        const x = Math.random() * 100;
-        const y = Math.random() * 100;
-        const size = 0.5 + Math.random() * 2;
-        const maxOpacity = 0.2 + Math.random() * 0.5;
-        const delay = Math.random() * 5;
-        
-        star.style.left = `${x}%`;
-        star.style.top = `${y}%`;
-        star.style.width = `${size}px`;
-        star.style.height = `${size}px`;
-        star.style.setProperty('--max-opacity', maxOpacity);
-        star.style.animationDelay = `${delay}s`;
-        
-        starfield.appendChild(star);
-        stars.push({ el: star, x, y });
-      }
-
-      // Interactive Twinkling
-      starfield.addEventListener('mousedown', (e) => {
-        const rect = starfield.getBoundingClientRect();
-        const touchX = ((e.clientX - rect.left) / rect.width) * 100;
-        const touchY = ((e.clientY - rect.top) / rect.height) * 100;
-
-        // Visual Ripple
-        const ripple = document.createElement('div');
-        ripple.className = 'ripple';
-        ripple.style.left = `${e.clientX}px`;
-        ripple.style.top = `${e.clientY}px`;
-        ripple.style.width = '100px';
-        ripple.style.height = '100px';
-        ripple.style.marginLeft = '-50px';
-        ripple.style.marginTop = '-50px';
-        starfield.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 600);
-
-        // Star interaction
-        stars.forEach(s => {
-          const dx = s.x - touchX;
-          const dy = s.y - touchY;
-          const dist = Math.sqrt(dx*dx + dy*dy);
-          if (dist < 10) {
-            s.el.classList.add('glow');
-            setTimeout(() => s.el.classList.remove('glow'), 400);
-          }
-        });
-      });
-    </script>
-<script type="module" src="/index.tsx"></script>
+    <script type="module" src="/index.tsx"></script>
 </body>
 </html>

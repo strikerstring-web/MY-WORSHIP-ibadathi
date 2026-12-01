@@ -19,8 +19,8 @@ interface MyAccountProps {
 
 type Period = 'weekly' | 'monthly' | 'yearly';
 
-const MyAccount: React.FC<MyAccountProps> = ({ 
-  state, setCurrentView, t, onLogout, toggleTheme, toggleEcoMode, 
+const MyAccount: React.FC<MyAccountProps> = ({
+  state, setCurrentView, t, onLogout, toggleTheme, toggleEcoMode,
   toggleNotifications, updatePrayerReminder, setCalculationMethod, refreshTimings, updateAlarmSettings, updateProfile
 }) => {
   const [activePeriod, setActivePeriod] = useState<Period>('weekly');
@@ -31,7 +31,7 @@ const MyAccount: React.FC<MyAccountProps> = ({
     place: state.profile.place,
     preferredLanguage: state.profile.preferredLanguage
   });
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const alarmCfg = state.settings.alarm || {
@@ -50,11 +50,11 @@ const MyAccount: React.FC<MyAccountProps> = ({
       });
     });
     const ratio = totalFard > 0 ? (completedFard / totalFard) : 0;
-    let level = 'levelBeginner', color = 'text-slate-400', icon = 'fa-seedling';
-    if (ratio >= 0.9) { level = 'levelElite'; color = 'text-amber-500'; icon = 'fa-crown'; }
-    else if (ratio >= 0.7) { level = 'levelAdvanced'; color = 'text-emerald-500'; icon = 'fa-shield-heart'; }
-    else if (ratio >= 0.4) { level = 'levelConsistent'; color = 'text-teal-500'; icon = 'fa-leaf'; }
-    return { ratio, level, color, icon };
+    let level = 'levelBeginner', icon = 'fa-seedling';
+    if (ratio >= 0.9) { level = 'levelElite'; icon = 'fa-crown'; }
+    else if (ratio >= 0.7) { level = 'levelAdvanced'; icon = 'fa-shield-heart'; }
+    else if (ratio >= 0.4) { level = 'levelConsistent'; icon = 'fa-leaf'; }
+    return { ratio, level, icon };
   }, [state.prayerLogs]);
 
   const periodStats = useMemo(() => {
@@ -105,7 +105,7 @@ const MyAccount: React.FC<MyAccountProps> = ({
     }
     if (url) {
       const audio = new Audio(url);
-      audio.play();
+      audio.play().catch(e => console.warn("Audio preview blocked", e));
       setTimeout(() => audio.pause(), 3000);
     }
     if (alarmCfg.vibrationEnabled && "vibrate" in navigator) {
@@ -123,269 +123,388 @@ const MyAccount: React.FC<MyAccountProps> = ({
     setIsEditingProfile(false);
   };
 
-  const ProgressStat = ({ label, value, color, icon }: { label: string, value: number, color: string, icon: string }) => (
-    <div className="space-y-2">
-      <div className="flex justify-between items-end px-1">
-        <div className="flex items-center gap-2">
-          <i className={`fas ${icon} ${color} text-[10px]`}></i>
-          <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">{label}</span>
+  const ProgressStat = ({ label, value, barClass, icon }: { label: string; value: number; barClass: string; icon: string }) => (
+    <div className="space-y-1.5">
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <i className={`fas ${icon} text-gold text-xs`}></i>
+          <span className="text-xs font-semibold text-white truncate">{label}</span>
         </div>
-        <span className={`text-[11px] font-black ${color}`}>{value.toFixed(0)}%</span>
+        <span className="text-xs font-bold text-gold tabular-nums shrink-0">{value.toFixed(0)}%</span>
       </div>
-      <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-        <div className={`h-full ${color.replace('text', 'bg')} transition-all duration-1000 ease-out`} style={{ width: `${value}%` }}></div>
+      <div className="h-2 w-full bg-black/30 rounded-full overflow-hidden">
+        <div className={`h-full ${barClass} rounded-full transition-all duration-700 ease-out`} style={{ width: `${value}%` }}></div>
       </div>
     </div>
   );
 
   return (
-    <div className="scroll-container px-6 pt-12 content-limit w-full">
-      <div className="flex items-center justify-between mb-10 animate-fade-up">
-         <div className="flex items-center gap-4">
-            <div className="relative group">
-              <div className="w-16 h-16 bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl border border-emerald-500/20">
-                <i className="fas fa-user-circle"></i>
+    <div className="scroll-container px-4 sm:px-6 pt-8 w-full">
+      <div className="content-limit space-y-6 pb-8">
+        {/* Top Profile Header */}
+        <header className="flex items-center justify-between gap-3 animate-fade-up">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative shrink-0">
+              <div className="w-14 h-14 bg-maroon-deep text-gold rounded-2xl flex items-center justify-center text-2xl border border-gold/35">
+                <i className="fas fa-user"></i>
               </div>
-              <button 
-                onClick={() => setIsEditingProfile(!isEditingProfile)} 
-                className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-[10px] shadow-lg border border-white dark:border-slate-900 active:scale-90 transition-transform"
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(!isEditingProfile)}
+                aria-label="Edit profile"
+                className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-maroon text-white rounded-lg flex items-center justify-center text-[10px] border-2 border-ivory dark:border-[#14080D] active:scale-90 transition-transform"
               >
                 <i className={`fas ${isEditingProfile ? 'fa-times' : 'fa-pen'}`}></i>
               </button>
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-emerald-950 dark:text-white tracking-tighter">{state.profile.name}</h1>
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-0.5">@{state.profile.username}</p>
-            </div>
-         </div>
-         <button onClick={onLogout} className="w-12 h-12 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center border border-rose-500/20 active:scale-90 transition-transform">
-           <i className="fas fa-power-off"></i>
-         </button>
-      </div>
-
-      {isEditingProfile ? (
-        <div className="card-premium mb-10 animate-fade-up !p-6 space-y-4">
-          <div className="flex items-center gap-4 mb-2">
-            <h4 className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Edit Profile</h4>
-            <span className="h-px flex-1 bg-emerald-500/10"></span>
-          </div>
-          
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">Full Name</label>
-              <input 
-                type="text" 
-                value={profileForm.name} 
-                onChange={e => setProfileForm({...profileForm, name: e.target.value})}
-                className="w-full p-3 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-xl text-xs font-black text-emerald-950 dark:text-emerald-50 outline-none"
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">Age</label>
-                <input 
-                  type="number" 
-                  value={profileForm.age} 
-                  onChange={e => setProfileForm({...profileForm, age: e.target.value})}
-                  className="w-full p-3 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-xl text-xs font-black text-emerald-950 dark:text-emerald-50 outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">Place</label>
-                <input 
-                  type="text" 
-                  value={profileForm.place} 
-                  onChange={e => setProfileForm({...profileForm, place: e.target.value})}
-                  className="w-full p-3 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-xl text-xs font-black text-emerald-950 dark:text-emerald-50 outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">Preferred Language</label>
-              <div className="relative">
-                <select 
-                  value={profileForm.preferredLanguage}
-                  onChange={e => setProfileForm({...profileForm, preferredLanguage: e.target.value as Language})}
-                  className="w-full p-3 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-xl text-xs font-black text-emerald-950 dark:text-emerald-50 outline-none appearance-none"
-                >
-                  <option value="en">English</option>
-                  <option value="ar">العربية</option>
-                  <option value="ml">മലയാളം</option>
-                  <option value="ta">தமிழ்</option>
-                </select>
-                <i className="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-emerald-500 pointer-events-none"></i>
-              </div>
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-ink dark:text-ivory tracking-tight truncate">{state.profile.name}</h1>
+              <p className="text-xs text-ink-secondary dark:text-[#BFB3BA] truncate">
+                @{state.profile.username}{state.profile.place ? ` · ${state.profile.place}` : ''}
+              </p>
             </div>
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <button 
-              onClick={handleProfileSave}
-              className="flex-1 py-3 bg-emerald-600 text-white rounded-xl font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
-            >
-              Save Changes
-            </button>
-            <button 
-              onClick={() => setIsEditingProfile(false)}
-              className="px-6 py-3 bg-slate-100 dark:bg-white/5 text-slate-400 rounded-xl font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      ) : (
-        /* Commitment Card */
-        <div className="card-premium mb-10 flex items-center gap-6 !p-8 animate-fade-up stagger-1">
-           <div className={`w-20 h-20 rounded-[2.5rem] flex items-center justify-center text-4xl shadow-2xl bg-white/5 border border-white/10 ${stats.color}`}>
-             <i className={`fas ${stats.icon}`}></i>
-           </div>
-           <div>
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{t('consistency')}</p>
-              <h3 className={`text-2xl font-black tracking-tight ${stats.color}`}>{t(stats.level)}</h3>
-              <p className="text-xs font-medium text-slate-500 mt-1">{(stats.ratio * 100).toFixed(0)}% Commitment</p>
-           </div>
-        </div>
-      )}
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label={t('logout')}
+            className="w-11 h-11 bg-maroon-burgundy text-gold-soft rounded-xl flex items-center justify-center border border-gold/30 hover:bg-maroon active:scale-95 transition-all shrink-0"
+          >
+            <i className="fas fa-power-off text-sm"></i>
+          </button>
+        </header>
 
-      {/* Alarm Settings Section */}
-      <div className="space-y-6 mb-12 animate-fade-up stagger-2.5">
-         <div className="flex items-center gap-4 px-1">
-            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t('alarmSettings')}</h4>
-            <span className="h-px flex-1 bg-black/5 dark:bg-white/5"></span>
-         </div>
-         <div className="card-premium !p-6 space-y-6">
+        {/* Edit Profile Form OR Commitment Card */}
+        {isEditingProfile ? (
+          <div className="card-premium !p-5 space-y-4 animate-fade-up">
             <div className="flex items-center justify-between">
-              <div>
-                <h5 className="font-black text-xs text-emerald-950 dark:text-emerald-50 mb-1">{t('autoAlarm')}</h5>
-                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Automatic Azan Alerts</p>
-              </div>
-              <button 
-                onClick={() => updateAlarmSettings({ autoAlarmEnabled: !alarmCfg.autoAlarmEnabled })}
-                className={`w-12 h-6 rounded-full p-1 transition-all ${alarmCfg.autoAlarmEnabled ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-white/10'}`}
+              <h2 className="text-sm font-bold text-gold">Edit Profile</h2>
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(false)}
+                className="text-xs font-medium text-gold-soft/85 hover:text-white"
               >
-                <div className={`w-4 h-4 bg-white rounded-full transition-transform ${alarmCfg.autoAlarmEnabled ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                {t('close')}
               </button>
             </div>
 
             <div className="space-y-3">
-              <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">{t('ringtone')}</label>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-gold-soft block">{t('fullName')}</label>
+                <input
+                  type="text"
+                  value={profileForm.name}
+                  onChange={e => setProfileForm({ ...profileForm, name: e.target.value })}
+                  className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gold-soft block">{t('age')}</label>
+                  <input
+                    type="number"
+                    value={profileForm.age}
+                    onChange={e => setProfileForm({ ...profileForm, age: e.target.value })}
+                    className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gold-soft block">{t('place')}</label>
+                  <input
+                    type="text"
+                    value={profileForm.place}
+                    onChange={e => setProfileForm({ ...profileForm, place: e.target.value })}
+                    className="w-full min-h-[46px] px-3.5 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-gold-soft block">Preferred Language</label>
+                <div className="relative">
+                  <select
+                    value={profileForm.preferredLanguage}
+                    onChange={e => setProfileForm({ ...profileForm, preferredLanguage: e.target.value as Language })}
+                    className="w-full min-h-[46px] px-3.5 pr-9 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory outline-none appearance-none"
+                  >
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                    <option value="ml">മലയാളം</option>
+                    <option value="ta">தமிழ்</option>
+                  </select>
+                  <i className="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-maroon dark:text-gold pointer-events-none"></i>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleProfileSave}
+                className="flex-1 min-h-[46px] bg-gold hover:bg-gold-soft text-maroon-deep rounded-xl font-bold text-sm transition-colors active:scale-[0.99]"
+              >
+                {t('save')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(false)}
+                className="px-5 min-h-[46px] bg-maroon-deep border border-gold/25 text-gold-soft rounded-xl font-semibold text-sm active:scale-[0.99]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl p-5 bg-maroon-deep text-white border border-gold/35 flex items-center gap-4 animate-fade-up stagger-1">
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl bg-white/10 border border-gold/30 text-gold shrink-0">
+              <i className={`fas ${stats.icon}`}></i>
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gold-soft/90">{t('consistency')}</p>
+              <h2 className="text-xl font-bold tracking-tight text-white truncate">{t(stats.level)}</h2>
+              <p className="text-xs text-gold-soft/85 mt-0.5 tabular-nums">{(stats.ratio * 100).toFixed(0)}% Commitment</p>
+            </div>
+          </div>
+        )}
+
+        {/* Progress Overview */}
+        <section className="space-y-3 animate-fade-up stagger-2">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h2 className="text-sm font-bold text-ink dark:text-ivory">Progress Overview</h2>
+            <div className="flex bg-maroon-burgundy border border-gold/30 p-1 rounded-xl">
+              {(['weekly', 'monthly', 'yearly'] as Period[]).map(p => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setActivePeriod(p)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
+                    activePeriod === p
+                      ? 'bg-gold text-maroon-deep font-bold'
+                      : 'text-gold-soft/85 hover:text-white'
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="card-premium !p-5 space-y-4">
+            <ProgressStat label={t('fard')} value={periodStats.fard} barClass="bg-gold" icon="fa-kaaba" />
+            <ProgressStat label={t('sunnah')} value={periodStats.sunnah} barClass="bg-gold-soft" icon="fa-sun" />
+            <ProgressStat label={t('fasting')} value={periodStats.fasting} barClass="bg-gold" icon="fa-moon" />
+            <ProgressStat label={t('dhikr')} value={periodStats.dhikr} barClass="bg-gold-soft" icon="fa-hands-praying" />
+          </div>
+        </section>
+
+        {/* Alarm Settings */}
+        <section className="space-y-3 animate-fade-up stagger-3">
+          <h2 className="text-sm font-bold text-ink dark:text-ivory px-0.5">{t('alarmSettings')}</h2>
+          <div className="card-premium !p-5 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm text-white">{t('autoAlarm')}</h3>
+                <p className="text-xs text-gold-soft/85">Automatic Azan Alerts</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={alarmCfg.autoAlarmEnabled}
+                onClick={() => updateAlarmSettings({ autoAlarmEnabled: !alarmCfg.autoAlarmEnabled })}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
+                  alarmCfg.autoAlarmEnabled ? 'bg-gold' : 'bg-black/35'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                    alarmCfg.autoAlarmEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-gold-soft block">{t('ringtone')}</label>
               <div className="relative">
-                <select 
+                <select
                   value={alarmCfg.ringtoneId}
                   onChange={(e) => updateAlarmSettings({ ringtoneId: e.target.value })}
-                  className="w-full p-4 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-2xl text-[10px] font-black uppercase tracking-wider text-emerald-950 dark:text-emerald-50 appearance-none outline-none"
+                  className="w-full min-h-[46px] px-3.5 pr-9 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory appearance-none outline-none"
                 >
-                  {BUILTIN_ALARM_SOUNDS.map(s => <option key={s.id} value={s.id} className="bg-white dark:bg-slate-900">{s.name}</option>)}
-                  <option value="custom" className="bg-white dark:bg-slate-900">Custom Ringtone</option>
+                  {BUILTIN_ALARM_SOUNDS.map(s => (
+                    <option key={s.id} value={s.id} className="bg-white dark:bg-[#1F0E16]">
+                      {s.name}
+                    </option>
+                  ))}
+                  <option value="custom" className="bg-white dark:bg-[#1F0E16]">
+                    Custom Ringtone
+                  </option>
                 </select>
-                <i className="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none text-[10px]"></i>
+                <i className="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-maroon dark:text-gold pointer-events-none text-xs"></i>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <button 
+              <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="py-4 bg-slate-100 dark:bg-white/5 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black text-[9px] uppercase tracking-widest border border-emerald-500/10 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                className="min-h-[44px] px-3 bg-maroon-deep text-gold-soft rounded-xl font-semibold text-xs border border-gold/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
               >
-                <i className="fas fa-file-audio"></i> {t('customRingtone')}
+                <i className="fas fa-file-audio"></i>
+                <span className="truncate">{t('customRingtone')}</span>
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={testAlarm}
-                className="py-4 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black text-[9px] uppercase tracking-widest border border-emerald-500/10 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                className="min-h-[44px] px-3 bg-gold hover:bg-gold-soft text-maroon-deep rounded-xl font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
               >
-                <i className="fas fa-play"></i> {t('testAlarm')}
+                <i className="fas fa-play"></i>
+                <span className="truncate">{t('testAlarm')}</span>
               </button>
             </div>
             <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="audio/*" className="hidden" />
 
-            <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5">
-              <div>
-                <h5 className="font-black text-xs text-emerald-950 dark:text-emerald-50 mb-1">{t('vibration')}</h5>
-                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Haptic Feedback</p>
+            <div className="flex items-center justify-between gap-3 pt-4 border-t border-gold/20">
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm text-white">{t('vibration')}</h3>
+                <p className="text-xs text-gold-soft/85">Haptic Feedback</p>
               </div>
-              <button 
+              <button
+                type="button"
+                role="switch"
+                aria-checked={alarmCfg.vibrationEnabled}
                 onClick={() => updateAlarmSettings({ vibrationEnabled: !alarmCfg.vibrationEnabled })}
-                className={`w-12 h-6 rounded-full p-1 transition-all ${alarmCfg.vibrationEnabled ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-white/10'}`}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
+                  alarmCfg.vibrationEnabled ? 'bg-gold' : 'bg-black/35'
+                }`}
               >
-                <div className={`w-4 h-4 bg-white rounded-full transition-transform ${alarmCfg.vibrationEnabled ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                <div
+                  className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                    alarmCfg.vibrationEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                ></div>
               </button>
             </div>
-         </div>
-      </div>
+          </div>
+        </section>
 
-      {/* Calculation Method Section */}
-      <div className="space-y-6 mb-12 animate-fade-up stagger-3">
-         <div className="flex items-center gap-4 px-1">
-            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t('calcMethod')}</h4>
-            <span className="h-px flex-1 bg-black/5 dark:bg-white/5"></span>
-         </div>
-         <div className="card-premium !p-6 space-y-4">
+        {/* Calculation Method & Location */}
+        <section className="space-y-3 animate-fade-up stagger-4">
+          <h2 className="text-sm font-bold text-ink dark:text-ivory px-0.5">{t('calcMethod')}</h2>
+          <div className="card-premium !p-5 space-y-4">
             <div className="relative">
-              <select 
+              <select
                 value={state.settings.calculationMethod || 3}
                 onChange={(e) => setCalculationMethod(parseInt(e.target.value))}
-                className="w-full p-4 bg-slate-50 dark:bg-white/5 border border-transparent focus:border-emerald-500 rounded-2xl text-[10px] font-black uppercase tracking-wider text-emerald-950 dark:text-emerald-50 appearance-none outline-none"
+                className="w-full min-h-[46px] px-3.5 pr-9 bg-ivory dark:bg-[#14080D] border border-gold/30 focus:border-gold rounded-xl text-sm font-semibold text-ink dark:text-ivory appearance-none outline-none"
               >
-                {PRAYER_METHODS.map(m => <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900">{m.name}</option>)}
+                {PRAYER_METHODS.map(m => (
+                  <option key={m.id} value={m.id} className="bg-white dark:bg-[#1F0E16]">
+                    {m.name}
+                  </option>
+                ))}
               </select>
-              <i className="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none text-[10px]"></i>
+              <i className="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-maroon dark:text-gold pointer-events-none text-xs"></i>
             </div>
-            <button onClick={refreshTimings} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-[9px] uppercase tracking-[0.2em] shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
-              <i className="fas fa-location-dot"></i> {t('locationRefresh')}
+            <button
+              type="button"
+              onClick={refreshTimings}
+              className="w-full min-h-[48px] bg-gold hover:bg-gold-soft text-maroon-deep rounded-xl font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+            >
+              <i className="fas fa-location-dot"></i>
+              <span>{t('locationRefresh')}</span>
             </button>
-         </div>
-      </div>
+          </div>
+        </section>
 
-      {/* Progress Overview Section */}
-      <div className="mb-12 animate-fade-up stagger-3.5">
-        <div className="flex items-center justify-between mb-6 px-1">
-          <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Progress Overview</h4>
-          <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl">
-            {(['weekly', 'monthly', 'yearly'] as Period[]).map(p => (
-              <button key={p} onClick={() => setActivePeriod(p)} className={`px-3 py-1.5 rounded-lg text-[8px] font-black uppercase tracking-widest transition-all ${activePeriod === p ? 'bg-white dark:bg-emerald-600 text-emerald-600 dark:text-white shadow-sm' : 'text-slate-400'}`}>{p}</button>
+        {/* Preferences */}
+        <section className="space-y-3 animate-fade-up stagger-5">
+          <h2 className="text-sm font-bold text-ink dark:text-ivory px-0.5">Preferences</h2>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="card-premium w-full flex items-center justify-between gap-3 !p-4 text-left"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-maroon-deep text-gold border border-gold/30 flex items-center justify-center text-base shrink-0">
+                <i className={`fas ${isDark ? 'fa-moon' : 'fa-sun'}`}></i>
+              </div>
+              <div className="min-w-0">
+                <span className="font-semibold text-sm text-white block truncate">
+                  {isDark ? 'Dark Theme' : 'Light Theme'}
+                </span>
+                <p className="text-xs text-gold-soft/85">Visual Appearance</p>
+              </div>
+            </div>
+            <div className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${isDark ? 'bg-gold' : 'bg-black/35'}`}>
+              <div className={`w-5 h-5 bg-white rounded-full transition-transform ${isDark ? 'translate-x-5' : 'translate-x-0'}`}></div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleNotifications}
+            className="card-premium w-full flex items-center justify-between gap-3 !p-4 text-left"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-maroon-deep text-gold border border-gold/30 flex items-center justify-center text-base shrink-0">
+                <i className={`fas ${state.settings.notificationsEnabled ? 'fa-bell' : 'fa-bell-slash'}`}></i>
+              </div>
+              <div className="min-w-0">
+                <span className="font-semibold text-sm text-white block truncate">Notifications</span>
+                <p className="text-xs text-gold-soft/85">Prayer & Reminder Alerts</p>
+              </div>
+            </div>
+            <div
+              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
+                state.settings.notificationsEnabled ? 'bg-gold' : 'bg-black/35'
+              }`}
+            >
+              <div
+                className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                  state.settings.notificationsEnabled ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              ></div>
+            </div>
+          </button>
+        </section>
+
+        {/* About & Support Menu */}
+        <section className="space-y-3 animate-fade-up stagger-5">
+          <h2 className="text-sm font-bold text-ink dark:text-ivory px-0.5">{t('aboutAndSupport')}</h2>
+
+          <div className="card-premium !p-0 overflow-hidden divide-y divide-gold/15">
+            {[
+              { view: 'about', icon: 'fa-mosque', label: t('aboutIbadathi') },
+              { view: 'developer', icon: 'fa-user-tie', label: t('aboutDeveloper') },
+              { view: 'contact', icon: 'fa-envelope', label: t('contactUs') },
+              { view: 'feedback', icon: 'fa-comment-dots', label: t('sendFeedback') },
+              { view: 'privacy', icon: 'fa-shield-halved', label: t('privacyPolicy') },
+              { view: 'terms', icon: 'fa-scale-balanced', label: t('termsDisclaimer') },
+            ].map(item => (
+              <button
+                key={item.view}
+                type="button"
+                onClick={() => setCurrentView(item.view)}
+                className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-maroon-deep text-gold border border-gold/30 flex items-center justify-center text-sm shrink-0">
+                    <i className={`fas ${item.icon}`}></i>
+                  </div>
+                  <span className="font-semibold text-sm text-white truncate">{item.label}</span>
+                </div>
+                <i
+                  className={`fas ${
+                    state.profile.preferredLanguage === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right'
+                  } text-xs text-gold-soft/80 shrink-0`}
+                ></i>
+              </button>
             ))}
           </div>
-        </div>
-        <div className="card-premium space-y-6 !p-7">
-          <ProgressStat label={t('fard')} value={periodStats.fard} color="text-emerald-500" icon="fa-kaaba" />
-          <ProgressStat label={t('sunnah')} value={periodStats.sunnah} color="text-teal-500" icon="fa-sun" />
-          <ProgressStat label={t('fasting')} value={periodStats.fasting} color="text-amber-500" icon="fa-moon" />
-          <ProgressStat label={t('dhikr')} value={periodStats.dhikr} color="text-blue-500" icon="fa-fingerprint" />
-        </div>
-      </div>
-
-      {/* Preferences */}
-      <div className="space-y-6 animate-fade-up stagger-4 pb-20">
-         <div className="flex items-center gap-4 px-1">
-            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Preferences</h4>
-            <span className="h-px flex-1 bg-black/5 dark:bg-white/5"></span>
-         </div>
-         <button onClick={toggleTheme} className="card-premium w-full flex items-center justify-between !p-6 mb-3">
-            <div className="flex items-center gap-5">
-               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-all ${isDark ? 'bg-indigo-500/10 text-indigo-400' : 'bg-amber-500/10 text-amber-500'}`}>
-                 <i className={`fas ${isDark ? 'fa-moon' : 'fa-sun'}`}></i>
-               </div>
-               <div className="text-left">
-                 <span className="font-black text-sm text-emerald-950 dark:text-white">{isDark ? 'Dark Theme' : 'Light Theme'}</span>
-                 <p className="text-[9px] font-bold text-slate-400 dark:text-slate-600 uppercase tracking-widest mt-0.5">Visual Appearance</p>
-               </div>
-            </div>
-            <div className={`w-12 h-6 rounded-full p-1 transition-colors ${isDark ? 'bg-indigo-600' : 'bg-amber-500'}`}><div className={`w-4 h-4 bg-white rounded-full transition-transform ${isDark ? 'translate-x-6' : 'translate-x-0'}`}></div></div>
-         </button>
-         <button onClick={toggleNotifications} className="card-premium w-full flex items-center justify-between !p-6 mb-3">
-            <div className="flex items-center gap-5">
-               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-all ${state.settings.notificationsEnabled ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-500/10 text-slate-400'}`}>
-                 <i className={`fas ${state.settings.notificationsEnabled ? 'fa-bell' : 'fa-bell-slash'}`}></i>
-               </div>
-               <div className="text-left">
-                 <span className="font-black text-sm text-emerald-950 dark:text-white">Notifications</span>
-                 <p className="text-[9px] font-bold text-slate-400 dark:text-slate-600 uppercase tracking-widest mt-0.5">Push Alerts</p>
-               </div>
-            </div>
-            <div className={`w-12 h-6 rounded-full p-1 transition-colors ${state.settings.notificationsEnabled ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-white/10'}`}><div className={`w-4 h-4 bg-white rounded-full transition-transform ${state.settings.notificationsEnabled ? 'translate-x-6' : 'translate-x-0'}`}></div></div>
-         </button>
+        </section>
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
     password: '',
     preferredLanguage: initialLanguage
   });
-  
+
   const [error, setError] = useState<string | null>(null);
   const [availability, setAvailability] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -36,7 +36,6 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
       const timeoutId = setTimeout(() => {
         if (users[usernameNormalized]) {
           setAvailability('taken');
-          // Generate 2 simple suggestions
           setSuggestions([
             `${usernameNormalized}${Math.floor(Math.random() * 99 + 1)}`,
             `${usernameNormalized}_${new Date().getFullYear().toString().slice(-2)}`
@@ -45,19 +44,19 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
           setAvailability('available');
           setSuggestions([]);
         }
-      }, 400); // Debounce
+      }, 400);
       return () => clearTimeout(timeoutId);
     } else {
       setAvailability('idle');
       setSuggestions([]);
     }
   }, [usernameNormalized, mode, users]);
-  
+
   const validate = () => {
     if (!usernameNormalized) return "Username required.";
     if (usernameNormalized.length < 3) return "Username must be at least 3 characters.";
     if (!formData.password) return "Password required.";
-    
+
     if (mode === 'register') {
       if (availability === 'taken') return "Please choose a different username.";
       if (!formData.name.trim()) return "Full name required.";
@@ -78,7 +77,6 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
     }
 
     setIsAuthenticating(true);
-    // Simulate auth delay
     setTimeout(() => {
       if (mode === 'login') {
         const user = users[usernameNormalized];
@@ -108,80 +106,103 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
     setFormData(prev => ({ ...prev, username: s }));
   };
 
-  const inputClasses = "w-full px-6 py-4 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-emerald-950 dark:text-emerald-50 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500";
-  const labelClasses = "block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2";
+  const inputClasses =
+    "w-full min-h-[48px] px-4 py-3 bg-ivory border border-gold/30 rounded-xl focus:border-gold focus:ring-2 focus:ring-gold/25 outline-none transition-all font-medium text-ink text-sm placeholder:text-ink-secondary/60";
+  const labelClasses = "block text-xs font-semibold text-gold-soft mb-1.5";
 
   return (
-    <div className="flex flex-col h-full bg-ivory dark:bg-[#020617] w-full overflow-hidden animate-fade-up relative">
-      <div className="absolute inset-0 bg-mesh opacity-20 pointer-events-none"></div>
-
-      <header className="px-8 pt-12 pb-6 flex items-center justify-between shrink-0 relative z-10">
-        <button 
-          onClick={onBack} 
-          className="w-12 h-12 bg-black/5 dark:bg-white/5 rounded-2xl flex items-center justify-center border border-black/10 dark:border-white/10 active:scale-90 transition-transform"
+    <div className="flex flex-col h-full bg-ivory text-ink w-full overflow-hidden animate-fade-up">
+      <header className="px-5 pt-8 pb-3 flex items-center justify-between shrink-0 max-w-md w-full mx-auto">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={t('back')}
+          className="w-11 h-11 bg-maroon-burgundy rounded-xl flex items-center justify-center border border-gold/35 text-gold-soft hover:bg-maroon active:scale-95 transition-all"
         >
-          <i className="fas fa-chevron-left text-sm text-emerald-900 dark:text-slate-400"></i>
+          <i className={`fas ${initialLanguage === 'ar' ? 'fa-chevron-right' : 'fa-chevron-left'} text-sm`}></i>
         </button>
+        <div className="flex items-center gap-2">
+          <span className="text-lg font-bold font-title-ar text-maroon-deep">عبادتي</span>
+        </div>
+        <div className="w-11" />
       </header>
 
-      <div className="flex-1 overflow-y-auto px-8 py-4 flex flex-col items-center no-scrollbar relative z-10">
-        <div className="w-full max-w-[400px]">
-          <h2 className="text-3xl font-black text-emerald-950 dark:text-white tracking-tighter mb-2">{mode === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
-          <p className="text-slate-500 text-xs font-medium mb-8">{mode === 'login' ? 'Continue your journey of worship.' : 'Join the global community of Ibadathi.'}</p>
+      <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col items-center no-scrollbar">
+        <div className="w-full max-w-md bg-maroon-burgundy text-white rounded-3xl p-6 sm:p-7 border border-gold/35 shadow-lg">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-white tracking-tight">
+              {mode === 'login' ? 'Welcome Back' : 'Create Account'}
+            </h2>
+            <p className="text-gold-soft/85 text-xs mt-1">
+              {mode === 'login' ? 'Continue your journey of worship.' : 'Join Ibadathi to track your daily worship.'}
+            </p>
+          </div>
 
-          <div className="flex bg-black/5 dark:bg-white/5 p-1 rounded-2xl mb-8 border border-black/5 dark:border-white/10">
-            <button 
-              onClick={() => { setMode('login'); setError(null); }} 
-              className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${mode === 'login' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-500'}`}
+          <div className="grid grid-cols-2 bg-maroon-deep/75 p-1 rounded-xl mb-6 border border-gold/25">
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setError(null); }}
+              className={`min-h-[42px] rounded-lg text-xs font-semibold transition-all ${
+                mode === 'login' ? 'bg-gold text-maroon-deep shadow-sm font-bold' : 'text-gold-soft/85 hover:text-white'
+              }`}
             >
-              Login
+              {t('login')}
             </button>
-            <button 
-              onClick={() => { setMode('register'); setError(null); }} 
-              className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${mode === 'register' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-500'}`}
+            <button
+              type="button"
+              onClick={() => { setMode('register'); setError(null); }}
+              className={`min-h-[42px] rounded-lg text-xs font-semibold transition-all ${
+                mode === 'register' ? 'bg-gold text-maroon-deep shadow-sm font-bold' : 'text-gold-soft/85 hover:text-white'
+              }`}
             >
-              Register
+              {t('register')}
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-rose-500/10 text-rose-600 dark:text-rose-500 p-4 rounded-2xl text-[10px] font-bold text-center border border-rose-500/20 animate-pop">
-                <i className="fas fa-circle-exclamation mr-2"></i> {error}
+              <div className="bg-maroon-deep text-rose-200 px-4 py-3 rounded-xl text-xs font-medium border border-rose-300/35 flex items-center gap-2 animate-pop">
+                <i className="fas fa-circle-exclamation shrink-0 text-gold"></i>
+                <span>{error}</span>
               </div>
             )}
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <label className={labelClasses}>Username</label>
+            <div>
+              <div className="flex justify-between items-center gap-2 mb-1.5">
+                <label className="text-xs font-semibold text-gold-soft">{t('username')}</label>
                 {mode === 'register' && availability !== 'idle' && usernameNormalized.length >= 3 && (
-                  <span className={`text-[8px] font-black uppercase tracking-widest transition-colors ${
-                    availability === 'checking' ? 'text-slate-400' : 
-                    availability === 'available' ? 'text-emerald-500' : 'text-rose-500'
-                  }`}>
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      availability === 'checking'
+                        ? 'text-gold-soft/80'
+                        : availability === 'available'
+                        ? 'text-emerald-300'
+                        : 'text-rose-200'
+                    }`}
+                  >
                     {availability === 'checking' && <i className="fas fa-spinner fa-spin mr-1"></i>}
                     {availability === 'available' && <><i className="fas fa-check-circle mr-1"></i> {t('usernameAvailable')}</>}
                     {availability === 'taken' && <><i className="fas fa-times-circle mr-1"></i> {t('usernameTaken')}</>}
                   </span>
                 )}
               </div>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 placeholder="e.g. believer_1"
-                className={inputClasses} 
-                value={formData.username} 
-                onChange={e => setFormData({...formData, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '')})} 
-                required 
+                className={inputClasses}
+                value={formData.username}
+                onChange={e => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })}
+                required
               />
               {mode === 'register' && availability === 'taken' && suggestions.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1 animate-fade-in">
-                  <span className="text-[9px] font-bold text-slate-400">{t('suggestions')}</span>
+                <div className="flex flex-wrap items-center gap-2 pt-2 animate-fade-in">
+                  <span className="text-xs text-gold-soft/85">{t('suggestions')}</span>
                   {suggestions.map(s => (
-                    <button 
-                      key={s} 
-                      type="button" 
+                    <button
+                      key={s}
+                      type="button"
                       onClick={() => applySuggestion(s)}
-                      className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black rounded-lg border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-colors"
+                      className="px-2.5 py-1 bg-maroon-deep text-gold-soft text-xs font-semibold rounded-lg border border-gold/30 hover:bg-gold hover:text-maroon-deep transition-colors"
                     >
                       {s}
                     </button>
@@ -192,46 +213,83 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
 
             {mode === 'register' && (
               <>
-                <div className="space-y-2">
-                  <label className={labelClasses}>Full Name</label>
-                  <input type="text" placeholder="Your Name" className={inputClasses} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} required />
+                <div>
+                  <label className={labelClasses}>{t('name')}</label>
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    className={inputClasses}
+                    value={formData.name}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    required
+                  />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className={labelClasses}>Age</label>
-                    <input type="number" placeholder="24" className={inputClasses} value={formData.age} onChange={e => setFormData({...formData, age: e.target.value})} required />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClasses}>{t('age')}</label>
+                    <input
+                      type="number"
+                      placeholder="24"
+                      className={inputClasses}
+                      value={formData.age}
+                      onChange={e => setFormData({ ...formData, age: e.target.value })}
+                      required
+                    />
                   </div>
-                  <div className="space-y-2">
-                    <label className={labelClasses}>Gender</label>
-                    <div className="flex bg-black/5 dark:bg-white/5 p-1 rounded-2xl border border-black/5 dark:border-white/10 h-[58px]">
-                      <button type="button" onClick={() => setFormData({...formData, sex: 'male'})} className={`flex-1 rounded-xl text-[10px] font-black uppercase transition-all ${formData.sex === 'male' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500'}`}>M</button>
-                      <button type="button" onClick={() => setFormData({...formData, sex: 'female'})} className={`flex-1 rounded-xl text-[10px] font-black uppercase transition-all ${formData.sex === 'female' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500'}`}>F</button>
+                  <div>
+                    <label className={labelClasses}>{t('sex')}</label>
+                    <div className="grid grid-cols-2 bg-maroon-deep/75 p-1 rounded-xl border border-gold/25 h-[48px]">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, sex: 'male' })}
+                        className={`rounded-lg text-xs font-semibold transition-all ${
+                          formData.sex === 'male' ? 'bg-gold text-maroon-deep font-bold shadow-sm' : 'text-gold-soft/85'
+                        }`}
+                      >
+                        {t('male')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, sex: 'female' })}
+                        className={`rounded-lg text-xs font-semibold transition-all ${
+                          formData.sex === 'female' ? 'bg-gold text-maroon-deep font-bold shadow-sm' : 'text-gold-soft/85'
+                        }`}
+                      >
+                        {t('female')}
+                      </button>
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <label className={labelClasses}>Place</label>
-                  <input type="text" placeholder="e.g. Kerala" className={inputClasses} value={formData.place} onChange={e => setFormData({...formData, place: e.target.value})} required />
+                <div>
+                  <label className={labelClasses}>{t('place')}</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Kozhikode"
+                    className={inputClasses}
+                    value={formData.place}
+                    onChange={e => setFormData({ ...formData, place: e.target.value })}
+                    required
+                  />
                 </div>
               </>
             )}
 
-            <div className="space-y-2">
-              <label className={labelClasses}>Password</label>
-              <input 
-                type="password" 
-                placeholder="••••••••" 
-                className={inputClasses} 
-                value={formData.password} 
-                onChange={e => setFormData({...formData, password: e.target.value})} 
-                required 
+            <div>
+              <label className={labelClasses}>{t('password')}</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className={inputClasses}
+                value={formData.password}
+                onChange={e => setFormData({ ...formData, password: e.target.value })}
+                required
               />
             </div>
 
-            <button 
+            <button
               type="submit"
               disabled={isAuthenticating || (mode === 'register' && availability === 'checking')}
-              className={`w-full bg-emerald-600 text-white font-black py-5 rounded-2xl transition-all active:scale-95 uppercase tracking-widest text-xs flex items-center justify-center gap-3 shadow-xl shadow-emerald-500/20 mt-8 ${
+              className={`w-full min-h-[50px] bg-gold hover:bg-gold-soft text-maroon-deep font-bold rounded-xl transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2.5 mt-4 shadow-sm ${
                 (isAuthenticating || (mode === 'register' && availability === 'checking')) ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
@@ -239,8 +297,8 @@ const Login: React.FC<LoginProps> = ({ onLogin, t, initialLanguage, users, initi
                 <i className="fas fa-spinner fa-spin"></i>
               ) : (
                 <>
-                  {mode === 'login' ? 'Login' : 'Create Account'}
-                  <i className="fas fa-arrow-right text-[8px] opacity-40"></i>
+                  <span>{mode === 'login' ? t('login') : t('register')}</span>
+                  <i className={`fas ${initialLanguage === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'} text-xs`}></i>
                 </>
               )}
             </button>

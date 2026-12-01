@@ -5,8 +5,8 @@
   "description": "Islamic worship companion",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#16a34a",
+  "background_color": "#FAF7F2",
+  "theme_color": "#4A0018",
   "icons": [
     {
       "src": "https://picsum.photos/192/192",
